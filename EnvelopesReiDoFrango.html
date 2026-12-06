@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rei do Frango - Envelopes Diários</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+  body { background: #161616; color: #fff; padding: 20px; }
+  .login { position: fixed; inset: 0; background: #161616; display: flex; justify-content: center; align-items: center; z-index: 2000; }
+  .box-l { background: #262626; padding: 28px; border-radius: 12px; width: 310px; text-align: center; border: 1px solid #444; }
+  .box-l h2 { color: #ffd700; margin-bottom: 14px; font-size: 20px; }
+  .box-l input { width: 100%; padding: 11px; font-size: 22px; text-align: center; border-radius: 8px; border: none; margin-bottom: 12px; font-weight: bold; }
+  .box-l button { width: 100%; padding: 11px; font-size: 16px; font-weight: bold; background: #28a745; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+  .topo { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+  .topo h1 { color: #ffd700; font-size: 19px; }
+  .btn-voltar { background: #2d2d2d; color: #ffd700; border: 1px solid #555; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .resumo-topo { background: #222; border: 1px solid #444; border-radius: 10px; padding: 12px; display: flex; justify-content: space-around; margin-bottom: 16px; text-align: center; flex-wrap: wrap; gap: 10px; }
+  .resumo-topo div span { display: block; font-size: 11.5px; color: #aaa; margin-bottom: 3px; }
+  .resumo-topo div b { font-size: 20px; color: #28a745; }
+  .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 820px) { .grade { grid-template-columns: 1fr; } }
+  .env-p { background: #172429; border: 2px solid #17a2b8; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; }
+  .env-d { background: #262216; border: 2px solid #ffd700; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; }
+  .tit-env { font-size: 14px; font-weight: 900; margin-bottom: 12px; text-align: center; }
+  .lin { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; font-size: 14px; }
+  .lin input { width: 115px; padding: 6px 8px; font-size: 15px; font-weight: bold; border-radius: 6px; border: none; text-align: right; }
+  .sal { border-top: 1px solid #444; padding-top: 9px; margin-top: auto; display: flex; justify-content: space-between; font-size: 16px; font-weight: 900; }
+  .luc-final { background: #111; border: 2px solid #28a745; border-radius: 12px; padding: 16px; display: flex; justify-content: space-between; align-items: center; font-size: 20px; font-weight: 900; margin-bottom: 14px; }
+  .acoes { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { flex: 1; padding: 13px; font-size: 15px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; color: #fff; min-width: 180px; }
+</style>
+</head>
+<body>
+<div class="login" id="telaLogin"><div class="box-l"><h2>🔒 ENVELOPES DO DIA</h2><input type="password" id="senha" inputmode="numeric" placeholder="Senha" autofocus onkeydown="if(event.key==='Enter') entrar()"><button onclick="entrar()">ENTRAR</button></div></div>
+<div class="topo">
+  <h1 id="titDia">✉️ ENVELOPES E FECHAMENTO DIÁRIO</h1>
+  <button class="btn-voltar" onclick="window.location.href='Sistemafrango.html'">⬅️ VOLTAR AO CAIXA</button>
+</div>
+<div class="resumo-topo">
+  <div><span>FRANGOS VENDIDOS HOJE</span><b id="qtdDia">0</b></div>
+  <div><span>PESO REAL VENDIDO HOJE</span><b id="kgDia">0,000 kg</b></div>
+  <div><span>FATURAMENTO BRUTO HOJE</span><b id="brutoDia" style="color:#ffd700">R$ 0,00</b></div>
+</div>
+<div class="grade">
+  <div class="env-p">
+    <div class="tit-env" style="color:#4dd0e1">💠 ENVELOPE PIX (REMESSA + FRETE)</div>
+    <div class="lin"><span>Entradas Pix Hoje:</span><b id="pixHoje" style="color:#4dd0e1">R$ 0,00</b></div>
+    <div class="lin"><span>Custo do Kg da Remessa (R$):</span><input type="text" id="custoKgRem" inputmode="decimal" placeholder="Ex: 6,30" oninput="salvarConfig()"></div>
+    <div class="lin"><span>(-) Baixa Remessa (<span id="kgRef">0,000</span> kg):</span><b id="baixaRem" style="color:#ff6b6b">R$ 0,00</b></div>
+    <div class="lin"><span>(-) Frete da Remessa (R$):</span><input type="text" id="freteRem" inputmode="decimal" placeholder="0,00" oninput="salvarConfig()"></div>
+    <div class="sal"><span>Saldo / Lucro no Pix:</span><span id="lucPix" style="color:#28a745">R$ 0,00</span></div>
+  </div>
+  <div class="env-d">
+    <div class="tit-env" style="color:#ffd700">💵 ENVELOPE DINHEIRO (CUSTO DIÁRIO R$ 62)</div>
+    <div class="lin"><span>Entradas Dinheiro Hoje:</span><b id="dinHoje" style="color:#ffd700">R$ 0,00</b></div>
+    <div class="lin"><span>(-) Custos Diários Fixos (R$):</span><input type="text" id="custoDiario" inputmode="decimal" value="62,00" oninput="salvarConfig()"></div>
+    <div class="lin"><span>(-) Custos Extras Hoje (R$):</span><input type="text" id="custoExtra" inputmode="decimal" placeholder="0,00" oninput="salvarConfig()"></div>
+    <div class="sal"><span>Saldo / Lucro em Dinheiro:</span><span id="lucDin" style="color:#28a745">R$ 0,00</span></div>
+  </div>
+</div>
+<div class="luc-final"><span>💰 LUCRO LÍQUIDO FINAL DO DIA:</span><span id="lucFinal" style="color:#28a745">R$ 0,00</span></div>
+<div class="acoes">
+  <button class="btn" style="background:#007bff" onclick="darBaixaDia()">✅ DAR BAIXA NO DIA (FECHAR E SALVAR)</button>
+  <button class="btn" style="background:#28a745" onclick="baixarRelatorio()">📥 BAIXAR RELATÓRIO</button>
+</div>
+<script>
+  ['aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWFwcC1jb21wYXQuanM=',
+   'aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWRhdGFiYXNlLWNvbXBhdC5qcw=='].forEach(function(u) {
+    var s = document.createElement('script'); s.src = atob(u); s.async = false; document.head.appendChild(s);
+  });
+</script>
+<script>
+  var db = null;
+  var vendasAtuais = [];
+  var historicoAtual = [];
+
+  function entrar() {
+    if (document.getElementById('senha').value === '153290') {
+      document.getElementById('telaLogin').style.display = 'none';
+      if (!db) {
+        const firebaseConfig = {
+          apiKey: "AIzaSyD8VHoo3g6MVkVB_lUqkiztQZEugvrKE3Q",
+          authDomain: atob("cmVpLWRvLWZyYW5nby05OTQwNC5maXJlYmFzZWFwcC5jb20="),
+          databaseURL: atob("aHR0cHM6Ly9yZWktZG8tZnJhbmdvLTk5NDA0LWRlZmF1bHQtcnRkYi5maXJlYmFzZWlvLmNvbQ=="),
+          projectId: "rei-do-frango-99404",
+          storageBucket: "rei-do-frango-99404.firebasestorage.app",
+          messagingSenderId: "1079418018708",
+          appId: "1:1079418018708:web:b7798021a8a40c38e90d81"
+        };
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+      }
+      iniciarListeners();
+    } else { alert('Senha incorreta!'); }
+  }
+  function hojeStr() {
+    var d = new Date();
+    return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+  }
+  function iniciarListeners() {
+    db.ref('configEnvDiario').on('value', function(s) {
+      var cfg = s.val() || { custoDia: '62,00' };
+      if (document.activeElement.id !== 'custoKgRem') document.getElementById('custoKgRem').value = cfg.custoKg || '';
+      if (document.activeElement.id !== 'freteRem') document.getElementById('freteRem').value = cfg.frete || '';
+      if (document.activeElement.id !== 'custoDiario') document.getElementById('custoDiario').value = cfg.custoDia !== undefined ? cfg.custoDia : '62,00';
+      if (document.activeElement.id !== 'custoExtra') document.getElementById('custoExtra').value = cfg.custoExt || '';
+      calcularEnvelopes();
+    });
+    db.ref('vendasDia').on('value', function(s) {
+      var arr = [];
+      s.forEach(function(c) { arr.push(c.val()); });
+      vendasAtuais = arr;
+      calcularEnvelopes();
+    });
+    db.ref('historicoDias').on('value', function(s) {
+      var arr = [];
+      s.forEach(function(c) { arr.push(c.val()); });
+      historicoAtual = arr;
+    });
+  }
+
+  function salvarConfig() {
+    db.ref('configEnvDiario').set({
+      custoKg: document.getElementById('custoKgRem').value,
+      frete: document.getElementById('freteRem').value,
+      custoDia: document.getElementById('custoDiario').value,
+      custoExt: document.getElementById('custoExtra').value
+    });
+    calcularEnvelopes();
+  }
+
+  function calcularEnvelopes() {
+    document.getElementById('titDia').innerText = '✉️ ENVELOPES E FECHAMENTO DIÁRIO (' + hojeStr() + ')';
+    var kg = 0, bruto = 0, pix = 0, din = 0;
+    vendasAtuais.forEach(function(v) {
+      kg += v.pesoOriginal; bruto += v.valorCobrado;
+      if (v.forma === 'DIN') din += v.valorCobrado; else pix += v.valorCobrado;
+    });
+    var cKg = parseFloat(document.getElementById('custoKgRem').value.replace(',','.')) || 0;
+    var vFrete = parseFloat(document.getElementById('freteRem').value.replace(',','.')) || 0;
+    var cDia = parseFloat(document.getElementById('custoDiario').value.replace(',','.')) || 0;
+    var cExt = parseFloat(document.getElementById('custoExtra').value.replace(',','.')) || 0;
+    var baixaRem = kg * cKg, lPix = pix - baixaRem - vFrete, lDin = din - cDia - cExt, lTot = lPix + lDin;
+
+    document.getElementById('qtdDia').innerText = vendasAtuais.length;
+    document.getElementById('kgDia').innerText = kg.toFixed(3).replace('.',',') + ' kg';
+    document.getElementById('brutoDia').innerText = 'R$ ' + bruto.toFixed(2).replace('.',',');
+    document.getElementById('pixHoje').innerText = 'R$ ' + pix.toFixed(2).replace('.',',');
+    document.getElementById('kgRef').innerText = kg.toFixed(3).replace('.',',');
+    document.getElementById('baixaRem').innerText = 'R$ ' + baixaRem.toFixed(2).replace('.',',');
+    document.getElementById('dinHoje').innerText = 'R$ ' + din.toFixed(2).replace('.',',');
+
+    var e1 = document.getElementById('lucPix'); e1.innerText = 'R$ ' + lPix.toFixed(2).replace('.',','); e1.style.color = lPix >= 0 ? '#28a745' : '#ff6b6b';
+    var e2 = document.getElementById('lucDin'); e2.innerText = 'R$ ' + lDin.toFixed(2).replace('.',','); e2.style.color = lDin >= 0 ? '#28a745' : '#ff6b6b';
+    var e3 = document.getElementById('lucFinal'); e3.innerText = 'R$ ' + lTot.toFixed(2).replace('.',','); e3.style.color = lTot >= 0 ? '#28a745' : '#ff6b6b';
+  }
+
+  function darBaixaDia() {
+    if (vendasAtuais.length === 0) return alert('Nenhuma venda registrada hoje.');
+    if (!confirm('Confirmar baixa diária?')) return;
+    var kg = 0, bruto = 0, pix = 0, din = 0;
+    vendasAtuais.forEach(function(v) { kg += v.pesoOriginal; bruto += v.valorCobrado; if (v.forma === 'DIN') din += v.valorCobrado; else pix += v.valorCobrado; });
+    var cKg = parseFloat(document.getElementById('custoKgRem').value.replace(',','.')) || 0;
+    var vFrete = parseFloat(document.getElementById('freteRem').value.replace(',','.')) || 0;
+    var cDia = parseFloat(document.getElementById('custoDiario').value.replace(',','.')) || 0;
+    var cExt = parseFloat(document.getElementById('custoExtra').value.replace(',','.')) || 0;
+    var baixaRem = kg * cKg, lucro = (pix - baixaRem - vFrete) + (din - cDia - cExt);
+
+    db.ref('historicoDias').push({ data: hojeStr(), frangos: vendasAtuais.length, kg: kg, valor: bruto, pix: pix, din: din, baixaRem: baixaRem, frete: vFrete, custos: (cDia + cExt), lucro: lucro });
+    db.ref('vendasDia').remove();
+    document.getElementById('freteRem').value = '';
+    document.getElementById('custoExtra').value = '';
+    salvarConfig();
+    alert('Baixa diária concluída!');
+  }
+
+  function baixarRelatorio() {
+    if (historicoAtual.length === 0) return alert('Nenhum dia fechado.');
+    var c = 'Data;Frangos;Kg;Pix;Dinheiro;Bruto;Baixa Remessa;Frete;Custos;Lucro Liquido\n';
+    historicoAtual.forEach(function(h) { c += h.data+';'+h.frangos+';'+h.kg.toFixed(3).replace('.',',')+';'+(h.pix||0).toFixed(2).replace('.',',')+';'+(h.din||0).toFixed(2).replace('.',',')+';'+h.valor.toFixed(2).replace('.',',')+';'+(h.baixaRem||0).toFixed(2).replace('.',',')+';'+(h.frete||0).toFixed(2).replace('.',',')+';'+(h.custos||0).toFixed(2).replace('.',',')+';'+(h.lucro||0).toFixed(2).replace('.',',')+'\n'; });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], {type:'text/csv;charset=utf-8;'})); a.download = 'Fechamento_Diario_Envelopes_ReiDoFrango.csv'; a.click();
+  }
+</script>
+</body>
+</html>

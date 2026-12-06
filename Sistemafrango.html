@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Rei do Frango - Caixa</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e1e1e">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+  body { background: #1e1e1e; color: #fff; display: flex; justify-content: center; align-items: center; gap: 35px; min-height: 100vh; padding: 15px; }
+  .top-bar { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 100; flex-wrap: wrap; gap: 8px; }
+  .nav-btns { display: flex; gap: 8px; }
+  .btn-nav { background: #2d2d2d; border: 1px solid #555; padding: 10px 13px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .btn-ctrl { color: #ffd700; }
+  .btn-env { color: #4dd0e1; }
+  .status-box { display: flex; align-items: center; gap: 8px; background: #2d2d2d; padding: 7px 12px; border-radius: 8px; border: 1px solid #444; font-size: 12px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #dc3545; }
+  .dot.on { background: #28a745; box-shadow: 0 0 6px #28a745; }
+  .modo-btn { background: #111; color: #ffd700; border: 1px solid #555; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer; }
+  .painel { background: #2d2d2d; padding: 24px; border-radius: 12px; width: 100%; max-width: 370px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.6); margin-top: 42px; }
+  .painel h2 { margin-bottom: 14px; color: #ffd700; font-size: 24px; }
+  .campo { margin-bottom: 14px; text-align: left; }
+  .campo label { display: block; font-size: 14px; margin-bottom: 5px; }
+  .campo input { width: 100%; padding: 12px; font-size: 26px; font-weight: bold; border-radius: 8px; border: none; text-align: center; }
+  .pgto { display: flex; gap: 8px; margin-bottom: 15px; }
+  .btn-p { flex: 1; padding: 12px; font-size: 15px; font-weight: bold; border-radius: 8px; border: 2px solid #555; background: #1e1e1e; color: #bbb; cursor: pointer; }
+  .ativo-pix { border-color: #17a2b8; background: #133940; color: #fff; }
+  .ativo-din { border-color: #ffd700; background: #3b3314; color: #fff; }
+  .btn-foto { background: #007bff; color: #fff; padding: 10px; border-radius: 8px; font-size: 13px; cursor: pointer; display: block; margin-bottom: 14px; font-weight: bold; }
+  .btn-imp { width: 100%; padding: 16px; font-size: 19px; font-weight: bold; background: #28a745; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+  .prev-mobile { display: none; background: #181818; padding: 10px; border-radius: 8px; margin-bottom: 12px; border: 1px solid #444; font-size: 15px; font-weight: bold; color: #ffd700; }
+  .etiqueta { width: 100mm; height: 150mm; background: #fff; position: relative; color: #000; overflow: hidden; transform: scale(0.85); transform-origin: center; box-shadow: 0 4px 15px rgba(0,0,0,0.6); margin-top: 35px; }
+  .etiqueta img { width: 100%; height: 100%; display: block; }
+  .valor-peso { position: absolute; top: 123mm; left: 51mm; font-size: 24px; font-weight: bold; }
+  .valor-total { position: absolute; top: 133.2mm; left: 52mm; font-size: 24px; font-weight: 900; }
+  .contatos { position: absolute; bottom: 2mm; left: 0; width: 100%; display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 900; color: #000; }
+  .item-c { display: flex; align-items: center; gap: 5px; }
+  @media (max-width: 820px) {
+    body { flex-direction: column; overflow-y: auto; align-items: center; }
+    .etiqueta { display: none; }
+    .prev-mobile { display: block; }
+  }
+  @media print {
+    @page { size: 100mm 150mm; margin: 0; }
+    body { background: #fff; padding: 0; display: block; height: auto; min-height: 0; }
+    .painel, .top-bar { display: none !important; }
+    .etiqueta { display: block !important; transform: none; box-shadow: none; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <div class="nav-btns">
+    <button class="btn-nav btn-ctrl" onclick="abrirTela('ControleReiDoFrango.html')">📊 CONTROLE</button>
+    <button class="btn-nav btn-env" onclick="abrirTela('EnvelopesReiDoFrango.html')">✉️ ENVELOPES</button>
+  </div>
+  <div class="status-box">
+    <div class="dot" id="dotNuvem"></div>
+    <span id="txtNuvem">Conectando...</span>
+    <button class="modo-btn" id="btnModo" onclick="alternarModo()">🖥️ MODO CAIXA (IMPRIME)</button>
+  </div>
+</div>
+
+<div class="painel">
+  <h2>👑 REI DO FRANGO</h2>
+  <label class="btn-foto" id="areaFoto">🖼️ CARREGAR FOTO<input type="file" accept="image/*" style="display:none" onchange="carregarFoto(event)"></label>
+  <div class="campo"><label>Preço do Kg (R$):</label><input type="text" id="precoKg" value="13,99" oninput="calcular()"></div>
+  <div class="campo"><label>Digite o VALOR (R$):</label><input type="text" id="valorDesejado" inputmode="decimal" placeholder="R$" autofocus oninput="calcular()" onkeydown="if(event.key==='Enter') imprimir()"></div>
+  <div class="prev-mobile" id="prevMobile">Etiqueta: 0,000 kg | R$ 0,00</div>
+  <div class="pgto">
+    <button type="button" class="btn-p ativo-pix" id="btnPix" onclick="setPgto('PIX')">💠 PIX</button>
+    <button type="button" class="btn-p" id="btnDin" onclick="setPgto('DIN')">💵 DINHEIRO</button>
+  </div>
+  <button class="btn-imp" id="btnAcao" onclick="imprimir()">IMPRIMIR</button>
+</div>
+
+<div class="etiqueta">
+  <img id="imgFundo" src="">
+  <div class="valor-peso" id="mostraPeso">0,000 kg</div>
+  <div class="valor-total" id="mostraTotal">R$ 0,00</div>
+  <div class="contatos">
+    <div class="item-c"><svg width="18.5" height="18.5" viewBox="2 2 20 20"><path d="M16.75 13.96c.25.13.41.2.46.3.06.11.04.61-.21 1.18-.2.56-1.24 1.1-1.7 1.12-.46.02-.47.36-2.96-.73-2.49-1.09-3.99-3.75-4.11-3.92-.12-.17-.96-1.38-.92-2.61.05-1.22.69-1.8.95-2.04.24-.26.51-.29.68-.26h.47c.15 0 .36-.06.55.45l.69 1.87c.06.13.1.28.01.44l-.27.41-.39.42c-.12.12-.26.25-.12.5.12.26.62 1.09 1.32 1.78.91.88 1.71 1.17 1.95 1.3.24.14.39.12.54-.04l.81-.94c.19-.25.35-.19.58-.11l1.67.88M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10c-1.97 0-3.8-.57-5.35-1.55L2 22l1.55-4.65A9.969 9.969 0 0 1 2 12 10 10 0 0 1 12 2m0 2a8 8 0 0 0-8 8c0 1.72.54 3.31 1.46 4.61L4.5 19.5l2.89-.96A7.95 7.95 0 0 0 12 20a8 8 0 0 0 8-8 8 8 0 0 0-8-8z"/></svg><span>(91) 98449-5860</span></div>
+    <span>|</span>
+    <div class="item-c"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg><span>@reido_frango1</span></div>
+  </div>
+</div>
+<script>
+  ['aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWFwcC1jb21wYXQuanM=',
+   'aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWRhdGFiYXNlLWNvbXBhdC5qcw=='].forEach(function(u) {
+    var s = document.createElement('script'); s.src = atob(u); s.async = false; document.head.appendChild(s);
+  });
+</script>
+<script>
+  var pgto = 'PIX';
+  var modoCaixa = localStorage.getItem('modoCaixaReiDoFrango');
+  if (modoCaixa === null) {
+    modoCaixa = window.innerWidth > 820 ? '1' : '0';
+    localStorage.setItem('modoCaixaReiDoFrango', modoCaixa);
+  }
+
+  function atualizarUIModo() {
+    var isCaixa = modoCaixa === '1';
+    document.getElementById('btnModo').innerText = isCaixa ? '🖥️ MODO CAIXA (IMPRIME)' : '📱 MODO CELULAR (ENVIA)';
+    document.getElementById('btnAcao').innerText = isCaixa ? 'IMPRIMIR' : '🚀 ENVIAR PARA IMPRESSORA';
+  }
+  function alternarModo() {
+    modoCaixa = modoCaixa === '1' ? '0' : '1';
+    localStorage.setItem('modoCaixaReiDoFrango', modoCaixa);
+    atualizarUIModo();
+  }
+  function abrirTela(url) {
+    if (window.innerWidth <= 820) { window.location.href = url; }
+    else { window.open(url, '_blank', 'left=0,top=0,width='+screen.availWidth+',height='+screen.availHeight); }
+  }
+  function setPgto(t) {
+    pgto = t;
+    document.getElementById('btnPix').className = t==='PIX'?'btn-p ativo-pix':'btn-p';
+    document.getElementById('btnDin').className = t==='DIN'?'btn-p ativo-din':'btn-p';
+    document.getElementById('valorDesejado').focus();
+  }
+  function falar(vc) {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      var f = new SpeechSynthesisUtterance(vc + ' reais');
+      f.lang = 'pt-BR'; f.rate = 1.05;
+      window.speechSynthesis.speak(f);
+    }
+  }
+
+  window.addEventListener('load', function() {
+    const firebaseConfig = {
+      apiKey: "AIzaSyD8VHoo3g6MVkVB_lUqkiztQZEugvrKE3Q",
+      authDomain: atob("cmVpLWRvLWZyYW5nby05OTQwNC5maXJlYmFzZWFwcC5jb20="),
+      databaseURL: atob("aHR0cHM6Ly9yZWktZG8tZnJhbmdvLTk5NDA0LWRlZmF1bHQtcnRkYi5maXJlYmFzZWlvLmNvbQ=="),
+      projectId: "rei-do-frango-99404",
+      storageBucket: "rei-do-frango-99404.firebasestorage.app",
+      messagingSenderId: "1079418018708",
+      appId: "1:1079418018708:web:b7798021a8a40c38e90d81"
+    };
+    firebase.initializeApp(firebaseConfig);
+    window.db = firebase.database();
+
+    atualizarUIModo();
+    var img = localStorage.getItem('fotoReiDoFrango');
+    if (img) { document.getElementById('imgFundo').src = img; document.getElementById('areaFoto').style.display = 'none'; }
+    db.ref('fotoFundo').on('value', function(snap) {
+      if (snap.val() && !localStorage.getItem('fotoReiDoFrango')) {
+        localStorage.setItem('fotoReiDoFrango', snap.val());
+        document.getElementById('imgFundo').src = snap.val();
+        document.getElementById('areaFoto').style.display = 'none';
+      }
+    });
+    db.ref('.info/connected').on('value', function(snap) {
+      var on = snap.val() === true;
+      document.getElementById('dotNuvem').className = on ? 'dot on' : 'dot';
+      document.getElementById('txtNuvem').innerText = on ? 'Nuvem Online' : 'Offline';
+    });
+    db.ref('filaImpressao').on('child_added', function(snap) {
+      var item = snap.val();
+      if (!item || modoCaixa !== '1') return;
+      snap.ref.remove();
+      document.getElementById('mostraPeso').innerText = item.pesoEtiqueta.toFixed(3).replace('.',',') + ' kg';
+      document.getElementById('mostraTotal').innerText = 'R$ ' + item.valorCobrado.toFixed(2).replace('.',',');
+      falar(item.valorCobrado);
+      setTimeout(function() {
+        window.print();
+        setTimeout(function() {
+          document.getElementById('mostraPeso').innerText = '0,000 kg';
+          document.getElementById('mostraTotal').innerText = 'R$ 0,00';
+        }, 600);
+      }, 150);
+    });
+  });
+
+  function carregarFoto(e) {
+    var r = new FileReader();
+    r.onload = function() {
+      document.getElementById('imgFundo').src = r.result;
+      localStorage.setItem('fotoReiDoFrango', r.result);
+      db.ref('fotoFundo').set(r.result);
+      document.getElementById('areaFoto').style.display = 'none';
+    };
+    r.readAsDataURL(e.target.files[0]);
+  }
+  function calcular() {
+    var p = parseFloat(document.getElementById('precoKg').value.replace(',','.')) || 0;
+    var v = parseFloat(document.getElementById('valorDesejado').value.replace(',','.')) || 0;
+    var va = Math.ceil(v);
+    var kgStr = (p > 0 ? (va / p) : 0).toFixed(3).replace('.',',') + ' kg';
+    var totStr = 'R$ ' + va.toFixed(2).replace('.',',');
+    document.getElementById('mostraPeso').innerText = kgStr;
+    document.getElementById('mostraTotal').innerText = totStr;
+    document.getElementById('prevMobile').innerText = 'Etiqueta: ' + kgStr + ' | ' + totStr;
+  }
+  function imprimir() {
+    var p = parseFloat(document.getElementById('precoKg').value.replace(',','.')) || 0;
+    var vo = parseFloat(document.getElementById('valorDesejado').value.replace(',','.')) || 0;
+    if (vo > 0 && p > 0) {
+      var po = vo / p;
+      var vc = Math.ceil(vo);
+      var pe = vc / p;
+      var d = new Date();
+      var hr = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+      var novaVenda = { hora: hr, pesoOriginal: po, valorCobrado: vc, forma: pgto, ts: Date.now() };
+
+      db.ref('vendasDia').push(novaVenda);
+      db.ref('remessaContinua').transaction(function(r) {
+        r = r || {};
+        return {
+          frangos: (r.frangos || 0) + 1,
+          kg: (r.kg || 0) + po,
+          valor: (r.valor || 0) + vc,
+          pix: (r.pix || 0) + (pgto === 'PIX' ? vc : 0),
+          din: (r.din || 0) + (pgto === 'DIN' ? vc : 0)
+        };
+      });
+
+      if (modoCaixa === '1') {
+        falar(vc);
+        window.print();
+      } else {
+        db.ref('filaImpressao').push({ pesoEtiqueta: pe, valorCobrado: vc, ts: Date.now() });
+        var btn = document.getElementById('btnAcao');
+        btn.innerText = '✅ ENVIADO PARA O CAIXA!';
+        setTimeout(atualizarUIModo, 1200);
+      }
+    } else if (modoCaixa === '1') {
+      window.print();
+    }
+
+    setTimeout(function() {
+      document.getElementById('valorDesejado').value = '';
+      document.getElementById('mostraPeso').innerText = '0,000 kg';
+      document.getElementById('mostraTotal').innerText = 'R$ 0,00';
+      document.getElementById('prevMobile').innerText = 'Etiqueta: 0,000 kg | R$ 0,00';
+      setPgto('PIX');
+    }, 400);
+  }
+</script>
+</body>
+</html>

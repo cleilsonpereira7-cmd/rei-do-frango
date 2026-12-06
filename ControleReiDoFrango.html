@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rei do Frango - Controle</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+  body { background: #161616; color: #fff; padding: 15px; }
+  .login { position: fixed; inset: 0; background: #161616; display: flex; justify-content: center; align-items: center; z-index: 2000; }
+  .box-l { background: #262626; padding: 28px; border-radius: 12px; width: 310px; text-align: center; border: 1px solid #444; }
+  .box-l h2 { color: #ffd700; margin-bottom: 14px; font-size: 20px; }
+  .box-l input { width: 100%; padding: 11px; font-size: 22px; text-align: center; border-radius: 8px; border: none; margin-bottom: 12px; font-weight: bold; }
+  .box-l button { width: 100%; padding: 11px; font-size: 16px; font-weight: bold; background: #28a745; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+  .topo { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 8px; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+  .topo h1 { color: #ffd700; font-size: 18px; }
+  .btn-voltar { background: #2d2d2d; color: #ffd700; border: 1px solid #555; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+  @media (max-width: 820px) { .grade { grid-template-columns: 1fr; } }
+  .card { background: #242424; border-radius: 12px; padding: 14px; border: 1px solid #383838; display: flex; flex-direction: column; }
+  .card h3 { color: #ffd700; font-size: 14.5px; margin-bottom: 8px; border-bottom: 1px solid #383838; padding-bottom: 5px; text-align: center; }
+  .dest { background: #181818; padding: 10px; border-radius: 8px; text-align: center; margin-bottom: 9px; border: 1px solid #333; }
+  .num { font-size: 24px; font-weight: 900; color: #28a745; }
+  .sub { font-size: 12.5px; color: #ffd700; font-weight: bold; margin-top: 2px; }
+  .lista { flex: 1; min-height: 220px; max-height: 360px; overflow-y: auto; background: #1b1b1b; border-radius: 8px; padding: 7px; margin-bottom: 8px; }
+  .item { display: flex; justify-content: space-between; align-items: center; padding: 6px; border-bottom: 1px solid #2c2c2c; font-size: 12.5px; }
+  .btn-x { background: #dc3545; color: #fff; border: none; border-radius: 4px; padding: 3px 8px; font-weight: bold; cursor: pointer; }
+  .inputs-carga { display: flex; gap: 8px; margin-bottom: 8px; }
+  .campo-c { flex: 1; background: #111; padding: 6px; border-radius: 6px; border: 1px solid #444; text-align: left; }
+  .campo-c label { display: block; font-size: 10.5px; color: #aaa; margin-bottom: 2px; }
+  .campo-c input { width: 100%; padding: 5px; font-size: 15px; font-weight: bold; border-radius: 5px; border: none; text-align: center; }
+  .saldo-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 7px; }
+  .mini-box { background: #111; padding: 6px; border-radius: 6px; border: 1px solid #333; }
+  .mini-box span { display: block; font-size: 9.5px; color: #aaa; }
+  .mini-box b { font-size: 12px; color: #fff; }
+  .balanco-box { padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 900; margin-top: 5px; border: 1px solid #444; background: #111; }
+  .box-ret { background: #221c29; border: 1px solid #9b59b6; border-radius: 8px; padding: 9px; margin-bottom: 9px; }
+  .linha-ret { display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+  .linha-ret input { width: 115px; padding: 7px; font-size: 14px; font-weight: bold; border-radius: 6px; border: none; text-align: center; }
+  .btn-ret { flex: 1; padding: 8px; font-size: 12px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; color: #fff; }
+  .lista-ret { max-height: 90px; overflow-y: auto; background: #16121b; border-radius: 6px; padding: 5px; font-size: 11.5px; }
+  .btn { width: 100%; padding: 11px; font-size: 13px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; color: #fff; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="login" id="telaLogin"><div class="box-l"><h2>🔒 CONTROLE REI DO FRANGO</h2><input type="password" id="senha" inputmode="numeric" placeholder="Senha" autofocus onkeydown="if(event.key==='Enter') entrar()"><button onclick="entrar()">ENTRAR</button></div></div>
+<div class="topo">
+  <h1>👑 CONTROLE DE VENDAS E RENDIMENTO</h1>
+  <button class="btn-voltar" onclick="window.location.href='Sistemafrango.html'">⬅️ VOLTAR AO CAIXA</button>
+</div>
+<div class="grade">
+  <div class="card">
+    <h3 id="titDia">📅 VENDAS DE HOJE</h3>
+    <div class="dest"><div class="num" id="kgDia">0,000 kg</div><div class="sub" id="resDia">0 frangos | R$ 0,00</div></div>
+    <div class="lista" id="lista">Carregando da nuvem...</div>
+    <button class="btn" style="background:#007bff" onclick="fecharDia()">✅ FECHAR O DIA AGORA</button>
+  </div>
+  <div class="card">
+    <h3>📦 CONTROLE DA REMESSA (COMPRA X SAÍDAS)</h3>
+    <div class="dest">
+      <div class="inputs-carga">
+        <div class="campo-c"><label>Frangos Comprados (Qtd):</label><input type="number" id="compFrangos" placeholder="Ex: 150" oninput="salvarCompra()"></div>
+        <div class="campo-c"><label>Peso Comprado (kg):</label><input type="text" id="compKg" placeholder="Ex: 420,000" oninput="salvarCompra()"></div>
+      </div>
+      <div class="saldo-grid">
+        <div class="mini-box"><span>VENDIDOS</span><b id="vendRem" style="color:#4dd0e1">0 fr | 0,000 kg</b></div>
+        <div class="mini-box"><span>RETIRADAS</span><b id="retRem" style="color:#d291ff">0 fr | 0,000 kg</b></div>
+        <div class="mini-box"><span>RESTAM</span><b id="restRem" style="color:#ffd700">0 fr | 0,000 kg</b></div>
+      </div>
+      <div style="font-size:11.5px;color:#ccc;margin-bottom:3px;">Faturamento da Remessa: <b id="fatRem" style="color:#28a745">R$ 0,00</b></div>
+      <div class="balanco-box" id="boxBalanco">Informe acima os frangos e kg comprados na carga.</div>
+      <button class="btn" style="background:#dc3545" onclick="zerarRem()">🏁 FIM DA REMESSA (INICIAR NOVA CARGA)</button>
+    </div>
+    <div class="box-ret">
+      <div style="font-size:11.5px;font-weight:bold;color:#d291ff;text-align:center;margin-bottom:6px;">🍗 REGISTRAR RETIRADA (ABATE DO ESTOQUE DA REMESSA)</div>
+      <div class="linha-ret">
+        <input type="text" id="pesoRet" inputmode="decimal" placeholder="Peso kg">
+        <button class="btn-ret" style="background:#8e44ad" onclick="addRetirada('Meu Consumo')">🏠 MEU CONSUMO</button>
+        <button class="btn-ret" style="background:#2980b9" onclick="addRetirada('Funcionária')">👩 FUNCIONÁRIA</button>
+      </div>
+      <div class="lista-ret" id="listaRet">Nenhuma retirada registrada nesta remessa.</div>
+    </div>
+    <div class="dest" style="margin-bottom:0;flex:1;display:flex;flex-direction:column;justify-content:center;">
+      <div style="font-size:11px;color:#aaa;margin-bottom:2px;">ACUMULADO DIÁRIO / MENSAL</div>
+      <div class="num" style="font-size:20px" id="kgMes">0,000 kg</div>
+      <div class="sub" id="resMes">0 frangos | 0 dias | R$ 0,00</div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="btn" style="background:#28a745;flex:1" onclick="baixarCSV()">📥 BAIXAR PLANILHA</button>
+        <button class="btn" style="background:#dc3545;width:auto;padding:10px 14px" onclick="zerarMes()">ZERAR MÊS</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  ['aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWFwcC1jb21wYXQuanM=',
+   'aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWRhdGFiYXNlLWNvbXBhdC5qcw=='].forEach(function(u) {
+    var s = document.createElement('script'); s.src = atob(u); s.async = false; document.head.appendChild(s);
+  });
+</script>
+<script>
+  var db = null;
+  var estado = { vendas: [], remessa: {}, hist: [], comp: {}, rets: [] };
+
+  function entrar() {
+    if (document.getElementById('senha').value === '153290') {
+      document.getElementById('telaLogin').style.display = 'none';
+      if (!db) {
+        const firebaseConfig = {
+          apiKey: "AIzaSyD8VHoo3g6MVkVB_lUqkiztQZEugvrKE3Q",
+          authDomain: atob("cmVpLWRvLWZyYW5nby05OTQwNC5maXJlYmFzZWFwcC5jb20="),
+          databaseURL: atob("aHR0cHM6Ly9yZWktZG8tZnJhbmdvLTk5NDA0LWRlZmF1bHQtcnRkYi5maXJlYmFzZWlvLmNvbQ=="),
+          projectId: "rei-do-frango-99404",
+          storageBucket: "rei-do-frango-99404.firebasestorage.app",
+          messagingSenderId: "1079418018708",
+          appId: "1:1079418018708:web:b7798021a8a40c38e90d81"
+        };
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+      }
+      iniciarListeners();
+    } else { alert('Senha incorreta!'); }
+  }
+  function hojeStr() {
+    var d = new Date();
+    return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+  }
+  function iniciarListeners() {
+    db.ref('vendasDia').on('value', function(s) {
+      var arr = [];
+      s.forEach(function(c) { var v = c.val(); v._key = c.key; arr.unshift(v); });
+      estado.vendas = arr; render();
+    });
+    db.ref('remessaContinua').on('value', function(s) { estado.remessa = s.val() || {}; render(); });
+    db.ref('historicoDias').on('value', function(s) {
+      var arr = [];
+      s.forEach(function(c) { arr.push(c.val()); });
+      estado.hist = arr; render();
+    });
+    db.ref('compraRemessa').on('value', function(s) {
+      estado.comp = s.val() || {};
+      if (document.activeElement.id !== 'compFrangos') document.getElementById('compFrangos').value = estado.comp.frangos || '';
+      if (document.activeElement.id !== 'compKg') document.getElementById('compKg').value = estado.comp.kg || '';
+      render();
+    });
+    db.ref('retiradasRemessa').on('value', function(s) {
+      var arr = [];
+      s.forEach(function(c) { var r = c.val(); r._key = c.key; arr.unshift(r); });
+      estado.rets = arr; render();
+    });
+  }
+
+  function salvarCompra() {
+    db.ref('compraRemessa').set({
+      frangos: document.getElementById('compFrangos').value,
+      kg: document.getElementById('compKg').value
+    });
+  }
+  function addRetirada(tipo) {
+    var kg = parseFloat(document.getElementById('pesoRet').value.replace(',','.')) || 0;
+    if (kg <= 0) return alert('Digite o peso em kg');
+    db.ref('retiradasRemessa').push({ data: hojeStr(), tipo: tipo, kg: kg });
+    document.getElementById('pesoRet').value = '';
+  }
+  function delRetirada(key) { db.ref('retiradasRemessa/' + key).remove(); }
+
+  function render() {
+    document.getElementById('titDia').innerText = '📅 VENDAS DE HOJE (' + hojeStr() + ')';
+    var vd = estado.vendas, p = estado.remessa, hist = estado.hist, comp = estado.comp, rets = estado.rets;
+    var kd = 0, vdTot = 0, box = document.getElementById('lista');
+    box.textContent = '';
+    vd.forEach(function(v, i) {
+      kd += v.pesoOriginal; vdTot += v.valorCobrado;
+      var el = document.createElement('div'); el.className = 'item';
+      el.innerHTML = '<span>'+(v.forma==='DIN'?'💵':'💠')+' #'+(vd.length-i)+' ('+v.hora+')</span><span>'+v.pesoOriginal.toFixed(3).replace('.',',')+' kg | R$ '+v.valorCobrado.toFixed(2).replace('.',',')+'</span><button class="btn-x" onclick="delVenda(\''+v._key+'\')">X</button>';
+      box.appendChild(el);
+    });
+    if (vd.length === 0) box.textContent = 'Nenhum frango vendido hoje.';
+    document.getElementById('kgDia').innerText = kd.toFixed(3).replace('.',',') + ' kg';
+    document.getElementById('resDia').innerText = vd.length + ' frangos | R$ ' + vdTot.toFixed(2).replace('.',',');
+
+    var retKg = 0, boxR = document.getElementById('listaRet'); boxR.textContent = '';
+    rets.forEach(function(r) {
+      retKg += r.kg;
+      var el = document.createElement('div'); el.className = 'item';
+      el.innerHTML = '<span>'+(r.tipo==='Meu Consumo'?'🏠 ':'👩 ')+r.tipo+' ('+r.data+')</span><span>'+r.kg.toFixed(3).replace('.',',')+' kg</span><button class="btn-x" onclick="delRetirada(\''+r._key+'\')">X</button>';
+      boxR.appendChild(el);
+    });
+    if (rets.length === 0) boxR.textContent = 'Nenhuma retirada registrada nesta remessa.';
+
+    var vFrangos = p.frangos || 0, vKg = p.kg || 0, vVal = p.valor || 0;
+    var totSaidaFr = vFrangos + rets.length, totSaidaKg = vKg + retKg;
+    var cFrangos = parseInt(comp.frangos) || 0, cKg = parseFloat((comp.kg || '').replace(',','.')) || 0;
+    var restFr = cFrangos - totSaidaFr, restKg = cKg - totSaidaKg;
+
+    document.getElementById('vendRem').innerText = vFrangos + ' fr | ' + vKg.toFixed(3).replace('.',',') + ' kg';
+    document.getElementById('retRem').innerText = rets.length + ' fr | ' + retKg.toFixed(3).replace('.',',') + ' kg';
+    document.getElementById('restRem').innerText = (cFrangos > 0 ? restFr + ' fr' : '-') + ' | ' + (cKg > 0 ? restKg.toFixed(3).replace('.',',') + ' kg' : '-');
+    document.getElementById('fatRem').innerText = 'R$ ' + vVal.toFixed(2).replace('.',',');
+
+    var bal = document.getElementById('boxBalanco');
+    if (cKg === 0 && cFrangos === 0) { bal.style.color = '#aaa'; bal.innerText = 'Informe acima os frangos e kg comprados na carga.'; }
+    else if (totSaidaKg > cKg && cKg > 0) { bal.style.color = '#28a745'; bal.innerText = '📈 GANHO DE PESO: +' + (totSaidaKg - cKg).toFixed(3).replace('.',',') + ' kg acima da compra!'; }
+    else if (cFrangos > 0 && restFr <= 0) { var dif = totSaidaKg - cKg; bal.style.color = dif >= 0 ? '#28a745' : '#ff6b6b'; bal.innerText = (dif >= 0 ? '✅ CARGA FINALIZADA — GANHO: +' : '📉 CARGA FINALIZADA — PERDA/QUEBRA: ') + dif.toFixed(3).replace('.',',') + ' kg'; }
+    else { bal.style.color = '#ffd700'; bal.innerText = '⏳ Em andamento: faltam ' + Math.max(0, restFr) + ' frangos (' + Math.max(0, restKg).toFixed(3).replace('.',',') + ' kg)'; }
+
+    var km = 0, vm = 0, fm = 0;
+    hist.forEach(function(h) { km += h.kg; vm += h.valor; fm += h.frangos; });
+    document.getElementById('kgMes').innerText = km.toFixed(3).replace('.',',') + ' kg';
+    document.getElementById('resMes').innerText = fm + ' frangos | ' + hist.length + ' dias | R$ ' + vm.toFixed(2).replace('.',',');
+  }
+
+  function delVenda(key) {
+    var v = estado.vendas.find(function(x) { return x._key === key; });
+    if (!v) return;
+    db.ref('vendasDia/' + key).remove();
+    db.ref('remessaContinua').transaction(function(p) {
+      p = p || {};
+      p.frangos = Math.max(0, (p.frangos || 0) - 1);
+      p.kg = Math.max(0, (p.kg || 0) - v.pesoOriginal);
+      p.valor = Math.max(0, (p.valor || 0) - v.valorCobrado);
+      if (v.forma === 'DIN') p.din = Math.max(0, (p.din || 0) - v.valorCobrado);
+      else p.pix = Math.max(0, (p.pix || 0) - v.valorCobrado);
+      return p;
+    });
+  }
+
+  function fecharDia() {
+    var vd = estado.vendas;
+    if (vd.length === 0 || !confirm('Fechar o dia de hoje?')) return;
+    var k = 0, v = 0, px = 0, dn = 0;
+    vd.forEach(function(x) { k += x.pesoOriginal; v += x.valorCobrado; if (x.forma === 'DIN') dn += x.valorCobrado; else px += x.valorCobrado; });
+    db.ref('historicoDias').push({ data: hojeStr(), frangos: vd.length, kg: k, valor: v, pix: px, din: dn });
+    db.ref('vendasDia').remove();
+  }
+
+  function zerarRem() {
+    if (confirm('Zerar vendidos, retiradas e a carga comprada?')) {
+      db.ref('remessaContinua').remove();
+      db.ref('compraRemessa').remove();
+      db.ref('retiradasRemessa').remove();
+    }
+  }
+
+  function baixarCSV() {
+    var hist = estado.hist;
+    if (hist.length === 0) return alert('Sem dados.');
+    var c = 'Data;Frangos;Kg;Pix;Dinheiro;Total\n';
+    hist.forEach(function(h) { c += h.data+';'+h.frangos+';'+h.kg.toFixed(3).replace('.',',')+';'+(h.pix||0).toFixed(2).replace('.',',')+';'+(h.din||0).toFixed(2).replace('.',',')+';'+(h.valor||0).toFixed(2).replace('.',',')+'\n'; });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], {type:'text/csv;charset=utf-8;'})); a.download = 'Relatorio_ReiDoFrango.csv'; a.click();
+  }
+
+  function zerarMes() { if (confirm('Zerar Histórico Mensal?')) db.ref('historicoDias').remove(); }
+</script>
+</body>
+</html>
