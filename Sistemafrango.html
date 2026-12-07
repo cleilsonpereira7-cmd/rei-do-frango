@@ -51,7 +51,6 @@
     .etiqueta { display: block !important; transform: none; box-shadow: none; margin: 0; }
   }
  .rodape-cnpj { text-align: center; color: #ffffff; font-size: 16px; font-weight: bold; margin-top: 20px; letter-spacing: 0.8px; }
-@media (min-width: 768px) { .rodape-cnpj { position: fixed; bottom: 20px; left: 0; width: 100%; margin-top: 0; } }
 @media print { .rodape-cnpj { display: none !important; } }
 </style>
 </head>
@@ -67,7 +66,7 @@
     <button class="modo-btn" id="btnModo" onclick="alternarModo()">🖥️ MODO CAIXA (IMPRIME)</button>
   </div>
 </div>
-
+ <div style="display: flex; flex-direction: column; align-items: center;">
 <div class="painel">
   <h2>👑 REI DO FRANGO</h2>
   <label class="btn-foto" id="areaFoto">🖼️ CARREGAR FOTO<input type="file" accept="image/*" style="display:none" onchange="carregarFoto(event)"></label>
@@ -81,6 +80,7 @@
   <button class="btn-imp" id="btnAcao" onclick="imprimir()">IMPRIMIR</button>
 </div>
 <div class="rodape-cnpj">CNPJ: 70.022.774/0001-07</div>
+  </div>
 <div class="etiqueta">
   <img id="imgFundo" src="">
   <div class="valor-peso" id="mostraPeso">0,000 kg</div>
