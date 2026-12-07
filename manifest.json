@@ -4,12 +4,5 @@
   "start_url": "Sistemafrango.html",
   "display": "standalone",
   "background_color": "#1e1e1e",
-  "theme_color": "#ffd700",
-  "icons": [
-    {
-      "src": ""src": "<link rel="apple-touch-icon" href="capa.jpeg">",",
-      "sizes": "512x512",
-      "type": "image/jpeg"
-    }
-  ]
+  "theme_color": "#ffd700"
 }
