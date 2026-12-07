@@ -4,5 +4,12 @@
   "start_url": "Sistemafrango.html",
   "display": "standalone",
   "background_color": "#1e1e1e",
-  "theme_color": "#ffd700"
+  "theme_color": "#ffd700",
+  "icons": [
+    {
+      "src": "jpg.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
 }
