@@ -288,10 +288,7 @@ db.ref('remessaContinua').transaction(function(r) {
         btn.innerText = '✅ ENVIADO PARA O CAIXA!';
         setTimeout(atualizarUIModo, 1200);
       }
-    } else if (modoCaixa === '1') {
-      window.print();
-    }
-
+    
     setTimeout(function() {
       document.getElementById('valorDesejado').value = '';
       document.getElementById('mostraPeso').innerText = '0,000 kg';
