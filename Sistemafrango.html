@@ -59,32 +59,7 @@
   <div class="nav-btns">
     <button class="btn-nav btn-ctrl" onclick="abrirTela('ControleReiDoFrango.html')">📊 CONTROLE</button>
     <button class="btn-nav btn-env" onclick="abrirTela('EnvelopesReiDoFrango.html')">✉️ ENVELOPES</button>
-   <button class="btn-nav" style="background:#1e272e; color:#ff7675; border:1px solid #d63031;" onclick="abrirCorrigir()">✏️ CORRIGIR</button>
-}
-function lancarAjuste(tipo) {
-  var val = parseFloat(document.getElementById('valAjuste').value.replace(',','.')) || 0;
-  if (val === 0) { alert('Digite um valor diferente de zero!'); return; }
-  var d = new Date();
-  var hr = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
-  var p = parseFloat(document.getElementById('precoKg').value.replace(',','.')) || 0;
-  var po = (p > 0) ? (val / p) : 0;
-  var vPix = (tipo === 'PIX') ? val : 0;
-  var vDin = (tipo === 'DIN') ? val : 0;
-  db.ref('vendasDia').push({ hora: hr, pesoOriginal: po, valorCobrado: val, forma: 'AJUSTE ' + tipo, ts: Date.now() });
-  db.ref('remessaContinua').transaction(function(r) {
-    r = r || {};
-    return {
-      frangos: (r.frangos || 0),
-      kg: Math.max(0, (r.kg || 0) + po),
-      valor: Math.max(0, (r.valor || 0) + val),
-      pix: Math.max(0, (r.pix || 0) + vPix),
-      din: Math.max(0, (r.din || 0) + vDin)
-    };
-  });
-  document.getElementById('valAjuste').value = '';
-  alert('✅ Ajuste de R$ ' + val.toFixed(2).replace('.',',') + ' (' + tipo + ') lançado sem imprimir!');
-  fecharCorrigir();
-} onclick="abrirCorrigir()">✏️ CORRIGIR</button>
+   <button class="btn-nav" style="background:#b84a4a; color:#fff;" onclick="abrirCorrigir()">✏️ CORRIGIR</button>
   </div>
   <div class="status-box">
     <div class="dot" id="dotNuvem"></div>
