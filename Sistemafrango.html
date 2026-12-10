@@ -214,9 +214,10 @@ function calcMisto() {
       document.getElementById('txtNuvem').innerText = on ? 'Nuvem Online' : 'Offline';
     });
     db.ref('filaImpressao').on('child_added', function(snap) {
-      var item = snap.val();
-      if (!item || modoCaixa !== '1') return;
-      snap.ref.remove();
+    var item = snap.val();
+    snap.ref.remove();
+    if (!item || modoCaixa !== '1') return;
+    if (item.ts && (Date.now() - item.ts > 8000)) return;
       document.getElementById('mostraPeso').innerText = item.pesoEtiqueta.toFixed(3).replace('.',',') + ' kg';
       document.getElementById('mostraTotal').innerText = 'R$ ' + item.valorCobrado.toFixed(2).replace('.',',');
       falar(item.valorCobrado);
