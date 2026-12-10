@@ -76,7 +76,20 @@
   <div class="pgto">
     <button type="button" class="btn-p" id="btnPix" onclick="setPgto('PIX')">💠 PIX</button>
     <button type="button" class="btn-p" id="btnDin" onclick="setPgto('DIN')">💵 DINHEIRO</button>
+   <button type="button" class="btn-p" id="btnMisto" onclick="setPgto('MISTO')">🔀 MISTO</button>
   </div>
+ <div id="boxMisto" style="display:none; background:#1e1e1e; border:1px solid #ffd700; border-radius:10px; padding:10px; margin-bottom:12px;">
+  <div style="display:flex; gap:10px; align-items:center;">
+    <div style="flex:1;">
+      <label style="font-size:11px; color:#ccc; display:block; margin-bottom:4px;">Valor no PIX (R$)</label>
+      <input type="number" id="valPixMisto" step="0.01" placeholder="0,00" oninput="calcMisto()" style="width:100%; padding:8px; border-radius:6px; border:1px solid #555; background:#2b2b2b; color:#fff; font-size:16px; font-weight:bold; box-sizing:border-box;">
+    </div>
+    <div style="flex:1; text-align:right;">
+      <span style="font-size:11px; color:#ccc; display:block; margin-bottom:4px;">Restante Dinheiro</span>
+      <strong id="valDinMisto" style="font-size:18px; color:#ffd700;">R$ 0,00</strong>
+    </div>
+  </div>
+</div>
   <button class="btn-imp" id="btnAcao" onclick="imprimir()">IMPRIMIR</button>
 </div>
 <div class="rodape-cnpj">CNPJ: 70.022.774/0001-07</div>
@@ -120,11 +133,27 @@
     else { window.open(url, '_blank', 'left=0,top=0,width='+screen.availWidth+',height='+screen.availHeight); }
   }
   function setPgto(t) {
-    pgto = t;
-    document.getElementById('btnPix').className = t==='PIX'?'btn-p ativo-pix':'btn-p';
-    document.getElementById('btnDin').className = t==='DIN'?'btn-p ativo-din':'btn-p';
+  pgto = t;
+  document.getElementById('btnPix').className = t=='PIX'?'btn-p ativo-pix':'btn-p';
+  document.getElementById('btnDin').className = t=='DIN'?'btn-p ativo-din':'btn-p';
+  document.getElementById('btnMisto').className = t=='MISTO'?'btn-p ativo-pix':'btn-p';
+  var box = document.getElementById('boxMisto');
+  if (t == 'MISTO') {
+    box.style.display = 'block';
+    calcMisto();
+    document.getElementById('valPixMisto').focus();
+  } else {
+    box.style.display = 'none';
     document.getElementById('valorDesejado').focus();
   }
+}
+function calcMisto() {
+  var total = parseFloat(document.getElementById('valorDesejado').value) || 0;
+  var pix = parseFloat(document.getElementById('valPixMisto').value) || 0;
+  if (pix > total) { pix = total; document.getElementById('valPixMisto').value = total.toFixed(2); }
+  var din = Math.max(0, total - pix);
+  document.getElementById('valDinMisto').innerText = 'R$ ' + din.toFixed(2).replace('.', ',');
+}
   function falar(vc) {
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
@@ -198,6 +227,7 @@
     document.getElementById('mostraPeso').innerText = kgStr;
     document.getElementById('mostraTotal').innerText = totStr;
     document.getElementById('prevMobile').innerText = 'Etiqueta: ' + kgStr + ' | ' + totStr;
+   if (pgto == 'MISTO') calcMisto();
   }
   function imprimir() {
    if (!pgto) { alert('⚠️ Selecione PIX ou DINHEIRO antes de imprimir!'); return; }
@@ -209,19 +239,23 @@
       var pe = vc / p;
       var d = new Date();
       var hr = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
-      var novaVenda = { hora: hr, pesoOriginal: po, valorCobrado: vc, forma: pgto, ts: Date.now() };
+      var vPix = (pgto === 'PIX') ? vc : (pgto === 'MISTO' ? (parseFloat(document.getElementById('valPixMisto').value) || 0) : 0);
+if (vPix > vc) vPix = vc;
+var vDin = (pgto === 'DIN') ? vc : (pgto === 'MISTO' ? Math.max(0, vc - vPix) : 0);
+var formaTxt = (pgto === 'MISTO') ? ('MISTO (PIX ' + vPix.toFixed(2).replace('.',',') + ' + DIN ' + vDin.toFixed(2).replace('.',',') + ')') : pgto;
+var novaVenda = { hora: hr, pesoOriginal: po, valorCobrado: vc, forma: formaTxt, ts: Date.now() };
 
-      db.ref('vendasDia').push(novaVenda);
-      db.ref('remessaContinua').transaction(function(r) {
-        r = r || {};
-        return {
-          frangos: (r.frangos || 0) + 1,
-          kg: (r.kg || 0) + po,
-          valor: (r.valor || 0) + vc,
-          pix: (r.pix || 0) + (pgto === 'PIX' ? vc : 0),
-          din: (r.din || 0) + (pgto === 'DIN' ? vc : 0)
-        };
-      });
+db.ref('vendasDia').push(novaVenda);
+db.ref('remessaContinua').transaction(function(r) {
+  r = r || {};
+  return {
+    frangos: (r.frangos || 0) + 1,
+    kg: (r.kg || 0) + po,
+    valor: (r.valor || 0) + vc,
+    pix: (r.pix || 0) + vPix,
+    din: (r.din || 0) + vDin
+  };
+});
 
       if (modoCaixa === '1') {
         falar(vc);
@@ -242,6 +276,9 @@
      pgto = '';
 document.getElementById('btnPix').className = 'btn-p';
 document.getElementById('btnDin').className = 'btn-p';
+     document.getElementById('btnMisto').className = 'btn-p';
+document.getElementById('boxMisto').style.display = 'none';
+document.getElementById('valPixMisto').value = '';
       document.getElementById('mostraTotal').innerText = 'R$ 0,00';
       document.getElementById('prevMobile').innerText = 'Etiqueta: 0,000 kg | R$ 0,00';
     }, 400);
