@@ -326,56 +326,6 @@ function abrirCorrigir() {
     for (var i = 0; i < itens.length; i++) {
       var k = itens[i].k, v = itens[i].v;
       var valStr = 'R$ ' + Number(v.valorCobrado).toFixed(2).replace('.',',');
-      html += '<div style="display:flex; justify-content:space-between; align-items:center; background:#2b2b2b; padding:6px 8px; border-radius:6px; border:1px solid #444; gap:6px;">' +
-              '<span style="font-size:12px; color:#fff; flex:1;"><b>' + v.hora + '</b> • ' + valStr + ' <span style="color:#ffd700;">(' + v.forma + ')</span></span>' +
-              '<button type="button" onclick="editarVendaItem(\'' + k + '\')" style="background:#e67e22; color:#fff; border:none; border-radius:5px; padding:4px 7px; font-size:12px; cursor:pointer;">✏️</button>' +
-              '<button type="button" onclick="apagarVendaItem(\'' + k + '\')" style="background:#c0392b; color:#fff; border:none; border-radius:5px; padding:4px 7px; font-size:12px; cursor:pointer;">🗑️</button>' +
-              '</div>';
-    }
-    box.innerHTML = html;
-  });
-}
-function fecharCorrigir() { document.getElementById('modalCorrigir').style.display = 'none'; }
-function editarVendaItem(chave) {
-  var dados = mapaVendasCorrigir[chave];
-  if (!dados) return;
-  var vcAnt = Number(dados.valorCobrado) || 0;
-  var poAnt = Number(dados.pesoOriginal) || 0;
-  var fAnt = String(dados.forma || '');
-  var novoValStr = prompt('Novo VALOR para esta venda (R$):', vcAnt.toFixed(2).replace('.',','));
-  if (novoValStr === null) return;
-  var vcNovo = parseFloat(novoValStr.replace(',','.')) || 0;
-  if (vcNovo <= 0) { alert('Valor inválido!'); return; }
-  var novaForma = prompt('Forma de pagamento (digite PIX ou DIN):', (fAnt === 'DIN' ? 'DIN' : 'PIX'));
-  if (novaForma === null) return;
-  novaForma = novaForma.trim().toUpperCase();
-  if (novaForma !== 'PIX' && novaForma !== 'DIN' && novaForma !== 'DINHEIRO') { alert('Digite apenas PIX ou DIN!'); return; }
-  if (novaForma === 'DINHEIRO') novaForma = 'DIN';
-  var vPixAnt = (fAnt === 'PIX') ? vcAnt : 0, vDinAnt = (fAnt === 'DIN') ? vcAnt : 0;
-  if (fAnt.indexOf('MISTO') === 0) {
-    var mP = fAnt.match(/PIX\s([\d,]+)/), mD = fAnt.match(/DIN\s([\d,]+)/);
-    vPixAnt = mP ? parseFloat(mP[1].replace(',','.')) : 0;
-    vDinAnt = mD ? parseFloat(mD[1].replace(',','.')) : 0;
-  }
-  var p = parseFloat(document.getElementById('precoKg').value.replace(',','.')) || 0;
-  var poNovo = (p > 0) ? (vcNovo / p) : poAnt;
-  var vPixNovo = (novaForma === 'PIX') ? vcNovo : 0;
-  var vDinNovo = (novaForma === 'DIN') ? vcNovo : 0;
-  db.ref('vendasDia/' + chave).update({ valorCobrado: vcNovo, pesoOriginal: poNovo, forma: novaForma });
-  db.ref('remessaContinua').transaction(function(r) {
-    r = r || {};
-    return {
-      frangos: (r.frangos || 0),
-      kg: Math.max(0, (r.kg || 0) - poAnt + poNovo),
-      valor: Math.max(0, (r.valor || 0) - vcAnt + vcNovo),
-      pix: Math.max(0, (r.pix || 0) - vPixAnt + vPixNovo),
-      din: Math.max(0, (r.din || 0) - vDinAnt + vDinNovo)
-    };
-  });
-  alert('✅ Venda editada com sucesso sem imprimir!');
-  abrirCorrigir();
-}
-      var valStr = 'R$ ' + Number(v.valorCobrado).toFixed(2).replace('.',',');
       html += '<div style="display:flex; justify-content:space-between; align-items:center; background:#2b2b2b; padding:6px 8px; border-radius:6px; border:1px solid #444;">' +
               '<span style="font-size:12px; color:#fff;"><b>' + v.hora + '</b> • ' + valStr + ' <span style="color:#ffd700;">(' + v.forma + ')</span></span>' +
               '<button type="button" onclick="apagarVendaItem(\'' + k + '\')" style="background:#c0392b; color:#fff; border:none; border-radius:5px; padding:4px 8px; font-size:12px; cursor:pointer;">🗑️</button>' +
