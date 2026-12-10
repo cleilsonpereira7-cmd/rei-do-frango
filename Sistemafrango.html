@@ -74,9 +74,8 @@
       <button type="button" onclick="fecharCorrigir()" style="background:none; border:none; color:#aaa; font-size:20px; cursor:pointer;">✖</button>
     </div>
     <div style="background:#1e1e1e; border-radius:8px; padding:10px; margin-bottom:14px; border:1px solid #444;">
-      <div style="font-size:11px; color:#aaa; margin-bottom:4px;">Última venda registrada:</div>
-      <div id="infoUltimaVenda" style="font-size:13px; color:#ffd700; font-weight:bold; margin-bottom:8px;">Carregando...</div>
-      <button type="button" onclick="estornarUltima()" style="width:100%; padding:9px; border:none; border-radius:8px; background:#c0392b; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">🗑️ APAGAR ÚLTIMA VENDA</button>
+      <div style="font-size:11px; color:#aaa; margin-bottom:6px;">Vendas de hoje (toque no 🗑️ para apagar qualquer uma):</div>
+<div id="listaVendasCorrigir" style="max-height:150px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;">Carregando...</div>
     </div>
     <div style="background:#1e1e1e; border-radius:8px; padding:10px; border:1px solid #444;">
       <div style="font-size:12px; color:#ccc; margin-bottom:6px; font-weight:bold;">➕ Lançar Diferença / Ajuste (R$)</div>
@@ -306,27 +305,43 @@ document.getElementById('valPixMisto').value = '';
       document.getElementById('prevMobile').innerText = 'Etiqueta: 0,000 kg | R$ 0,00';
     }, 400);
   }
- var ultimaVendaChave = null, ultimaVendaDados = null;
+ var mapaVendasCorrigir = {};
 function abrirCorrigir() {
   document.getElementById('modalCorrigir').style.display = 'flex';
-  document.getElementById('infoUltimaVenda').innerText = 'Buscando última venda...';
-  db.ref('vendasDia').limitToLast(1).once('value', function(snap) {
-    ultimaVendaChave = null; ultimaVendaDados = null;
-    snap.forEach(function(child) { ultimaVendaChave = child.key; ultimaVendaDados = child.val(); });
-    if (ultimaVendaDados) {
-      document.getElementById('infoUltimaVenda').innerText = ultimaVendaDados.hora + ' • R$ ' + Number(ultimaVendaDados.valorCobrado).toFixed(2).replace('.',',') + ' (' + ultimaVendaDados.forma + ')';
-    } else {
-      document.getElementById('infoUltimaVenda').innerText = 'Nenhuma venda hoje.';
+  var box = document.getElementById('listaVendasCorrigir');
+  box.innerHTML = '<div style="font-size:12px; color:#ffd700;">Buscando vendas de hoje...</div>';
+  db.ref('vendasDia').once('value', function(snap) {
+    mapaVendasCorrigir = {};
+    var itens = [];
+    snap.forEach(function(child) {
+      mapaVendasCorrigir[child.key] = child.val();
+      itens.push({ k: child.key, v: child.val() });
+    });
+    if (itens.length === 0) {
+      box.innerHTML = '<div style="font-size:13px; color:#ffd700; font-weight:bold;">Nenhuma venda hoje.</div>';
+      return;
     }
+    itens.reverse();
+    var html = '';
+    for (var i = 0; i < itens.length; i++) {
+      var k = itens[i].k, v = itens[i].v;
+      var valStr = 'R$ ' + Number(v.valorCobrado).toFixed(2).replace('.',',');
+      html += '<div style="display:flex; justify-content:space-between; align-items:center; background:#2b2b2b; padding:6px 8px; border-radius:6px; border:1px solid #444;">' +
+              '<span style="font-size:12px; color:#fff;"><b>' + v.hora + '</b> • ' + valStr + ' <span style="color:#ffd700;">(' + v.forma + ')</span></span>' +
+              '<button type="button" onclick="apagarVendaItem(\'' + k + '\')" style="background:#c0392b; color:#fff; border:none; border-radius:5px; padding:4px 8px; font-size:12px; cursor:pointer;">🗑️</button>' +
+              '</div>';
+    }
+    box.innerHTML = html;
   });
 }
 function fecharCorrigir() { document.getElementById('modalCorrigir').style.display = 'none'; }
-function estornarUltima() {
-  if (!ultimaVendaChave || !ultimaVendaDados) { alert('Nenhuma venda para apagar.'); return; }
-  if (!confirm('Apagar esta venda de R$ ' + Number(ultimaVendaDados.valorCobrado).toFixed(2).replace('.',',') + ' sem imprimir?')) return;
-  var vc = Number(ultimaVendaDados.valorCobrado) || 0;
-  var po = Number(ultimaVendaDados.pesoOriginal) || 0;
-  var f = String(ultimaVendaDados.forma || '');
+function apagarVendaItem(chave) {
+  var dados = mapaVendasCorrigir[chave];
+  if (!dados) return;
+  if (!confirm('Apagar esta venda de R$ ' + Number(dados.valorCobrado).toFixed(2).replace('.',',') + ' (' + dados.forma + ') sem imprimir?')) return;
+  var vc = Number(dados.valorCobrado) || 0;
+  var po = Number(dados.pesoOriginal) || 0;
+  var f = String(dados.forma || '');
   var vPix = 0, vDin = 0;
   if (f === 'PIX') vPix = vc;
   else if (f === 'DIN') vDin = vc;
@@ -336,7 +351,7 @@ function estornarUltima() {
     vDin = mD ? parseFloat(mD[1].replace(',','.')) : 0;
   }
   var ehAjuste = (f.indexOf('AJUSTE') === 0);
-  db.ref('vendasDia/' + ultimaVendaChave).remove();
+  db.ref('vendasDia/' + chave).remove();
   db.ref('remessaContinua').transaction(function(r) {
     r = r || {};
     return {
@@ -348,9 +363,8 @@ function estornarUltima() {
     };
   });
   alert('✅ Venda apagada e caixa corrigido!');
-  fecharCorrigir();
-}
-function lancarAjuste(tipo) {
+  abrirCorrigir();
+}function lancarAjuste(tipo) {
   var val = parseFloat(document.getElementById('valAjuste').value.replace(',','.')) || 0;
   if (val === 0) { alert('Digite um valor diferente de zero!'); return; }
   var d = new Date();
