@@ -59,11 +59,34 @@
   <div class="nav-btns">
     <button class="btn-nav btn-ctrl" onclick="abrirTela('ControleReiDoFrango.html')">📊 CONTROLE</button>
     <button class="btn-nav btn-env" onclick="abrirTela('EnvelopesReiDoFrango.html')">✉️ ENVELOPES</button>
+   <button class="btn-nav" style="background:#e67e22; color:#fff;" onclick="abrirCorrigir()">✏️ CORRIGIR</button>
   </div>
   <div class="status-box">
     <div class="dot" id="dotNuvem"></div>
     <span id="txtNuvem">Conectando...</span>
     <button class="modo-btn" id="btnModo" onclick="alternarModo()">🖥️ MODO CAIXA (IMPRIME)</button>
+  </div>
+</div>
+ <div id="modalCorrigir" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; align-items:center; justify-content:center; padding:15px; box-sizing:border-box;">
+  <div style="background:#2b2b2b; border:2px solid #ffd700; border-radius:14px; padding:18px; width:100%; max-width:360px; color:#fff; box-shadow:0 10px 30px rgba(0,0,0,0.6);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <strong style="color:#ffd700; font-size:16px;">✏️ CORRIGIR CAIXA (SEM IMPRIMIR)</strong>
+      <button type="button" onclick="fecharCorrigir()" style="background:none; border:none; color:#aaa; font-size:20px; cursor:pointer;">✖</button>
+    </div>
+    <div style="background:#1e1e1e; border-radius:8px; padding:10px; margin-bottom:14px; border:1px solid #444;">
+      <div style="font-size:11px; color:#aaa; margin-bottom:4px;">Última venda registrada:</div>
+      <div id="infoUltimaVenda" style="font-size:13px; color:#ffd700; font-weight:bold; margin-bottom:8px;">Carregando...</div>
+      <button type="button" onclick="estornarUltima()" style="width:100%; padding:9px; border:none; border-radius:8px; background:#c0392b; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">🗑️ APAGAR ÚLTIMA VENDA</button>
+    </div>
+    <div style="background:#1e1e1e; border-radius:8px; padding:10px; border:1px solid #444;">
+      <div style="font-size:12px; color:#ccc; margin-bottom:6px; font-weight:bold;">➕ Lançar Diferença / Ajuste (R$)</div>
+      <div style="font-size:11px; color:#999; margin-bottom:6px;">Use valor normal para somar (ex: 2,00) ou sinal de menos para abater (ex: -2,00):</div>
+      <input type="text" id="valAjuste" inputmode="decimal" placeholder="Ex: 2,00 ou -2,00" style="width:100%; padding:9px; border-radius:6px; border:1px solid #555; background:#2b2b2b; color:#fff; font-size:16px; font-weight:bold; margin-bottom:8px; box-sizing:border-box;">
+      <div style="display:flex; gap:8px;">
+        <button type="button" onclick="lancarAjuste('PIX')" style="flex:1; padding:10px; border:none; border-radius:8px; background:#00b894; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">💠 PIX</button>
+        <button type="button" onclick="lancarAjuste('DIN')" style="flex:1; padding:10px; border:none; border-radius:8px; background:#0984e3; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">💵 DINHEIRO</button>
+      </div>
+    </div>
   </div>
 </div>
  <div style="display: flex; flex-direction: column; align-items: center;">
@@ -283,6 +306,74 @@ document.getElementById('valPixMisto').value = '';
       document.getElementById('prevMobile').innerText = 'Etiqueta: 0,000 kg | R$ 0,00';
     }, 400);
   }
+ var ultimaVendaChave = null, ultimaVendaDados = null;
+function abrirCorrigir() {
+  document.getElementById('modalCorrigir').style.display = 'flex';
+  document.getElementById('infoUltimaVenda').innerText = 'Buscando última venda...';
+  db.ref('vendasDia').limitToLast(1).once('value', function(snap) {
+    ultimaVendaChave = null; ultimaVendaDados = null;
+    snap.forEach(function(child) { ultimaVendaChave = child.key; ultimaVendaDados = child.val(); });
+    if (ultimaVendaDados) {
+      document.getElementById('infoUltimaVenda').innerText = ultimaVendaDados.hora + ' • R$ ' + Number(ultimaVendaDados.valorCobrado).toFixed(2).replace('.',',') + ' (' + ultimaVendaDados.forma + ')';
+    } else {
+      document.getElementById('infoUltimaVenda').innerText = 'Nenhuma venda hoje.';
+    }
+  });
+}
+function fecharCorrigir() { document.getElementById('modalCorrigir').style.display = 'none'; }
+function estornarUltima() {
+  if (!ultimaVendaChave || !ultimaVendaDados) { alert('Nenhuma venda para apagar.'); return; }
+  if (!confirm('Apagar esta venda de R$ ' + Number(ultimaVendaDados.valorCobrado).toFixed(2).replace('.',',') + ' sem imprimir?')) return;
+  var vc = Number(ultimaVendaDados.valorCobrado) || 0;
+  var po = Number(ultimaVendaDados.pesoOriginal) || 0;
+  var f = String(ultimaVendaDados.forma || '');
+  var vPix = 0, vDin = 0;
+  if (f === 'PIX') vPix = vc;
+  else if (f === 'DIN') vDin = vc;
+  else if (f.indexOf('MISTO') === 0) {
+    var mP = f.match(/PIX\s([\d,]+)/), mD = f.match(/DIN\s([\d,]+)/);
+    vPix = mP ? parseFloat(mP[1].replace(',','.')) : 0;
+    vDin = mD ? parseFloat(mD[1].replace(',','.')) : 0;
+  }
+  var ehAjuste = (f.indexOf('AJUSTE') === 0);
+  db.ref('vendasDia/' + ultimaVendaChave).remove();
+  db.ref('remessaContinua').transaction(function(r) {
+    r = r || {};
+    return {
+      frangos: Math.max(0, (r.frangos || 0) - (ehAjuste ? 0 : 1)),
+      kg: Math.max(0, (r.kg || 0) - po),
+      valor: Math.max(0, (r.valor || 0) - vc),
+      pix: Math.max(0, (r.pix || 0) - vPix),
+      din: Math.max(0, (r.din || 0) - vDin)
+    };
+  });
+  alert('✅ Venda apagada e caixa corrigido!');
+  fecharCorrigir();
+}
+function lancarAjuste(tipo) {
+  var val = parseFloat(document.getElementById('valAjuste').value.replace(',','.')) || 0;
+  if (val === 0) { alert('Digite um valor diferente de zero!'); return; }
+  var d = new Date();
+  var hr = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  var p = parseFloat(document.getElementById('precoKg').value.replace(',','.')) || 0;
+  var po = (p > 0) ? (val / p) : 0;
+  var vPix = (tipo === 'PIX') ? val : 0;
+  var vDin = (tipo === 'DIN') ? val : 0;
+  db.ref('vendasDia').push({ hora: hr, pesoOriginal: po, valorCobrado: val, forma: 'AJUSTE ' + tipo, ts: Date.now() });
+  db.ref('remessaContinua').transaction(function(r) {
+    r = r || {};
+    return {
+      frangos: (r.frangos || 0),
+      kg: Math.max(0, (r.kg || 0) + po),
+      valor: Math.max(0, (r.valor || 0) + val),
+      pix: Math.max(0, (r.pix || 0) + vPix),
+      din: Math.max(0, (r.din || 0) + vDin)
+    };
+  });
+  document.getElementById('valAjuste').value = '';
+  alert('✅ Ajuste de R$ ' + val.toFixed(2).replace('.',',') + ' (' + tipo + ') lançado sem imprimir!');
+  fecharCorrigir();
+}
 </script>
 </body>
 </html>
