@@ -59,7 +59,74 @@
   <div class="nav-btns">
     <button class="btn-nav btn-ctrl" onclick="abrirTela('ControleReiDoFrango.html')">📊 CONTROLE</button>
     <button class="btn-nav btn-env" onclick="abrirTela('EnvelopesReiDoFrango.html')">✉️ ENVELOPES</button>
-   <button class="btn-nav" style="background:#b84a4a; color:#fff;" onclick="abrirCorrigir()">✏️ CORRIGIR</button>
+   <button class="btn-nav" var ultimaVendaChave = null, ultimaVendaDados = null;
+function abrirCorrigir() {
+  document.getElementById('modalCorrigir').style.display = 'flex';
+  document.getElementById('infoUltimaVenda').innerText = 'Buscando última venda...';
+  db.ref('vendasDia').limitToLast(1).once('value', function(snap) {
+    ultimaVendaChave = null; ultimaVendaDados = null;
+    snap.forEach(function(child) { ultimaVendaChave = child.key; ultimaVendaDados = child.val(); });
+    if (ultimaVendaDados) {
+      document.getElementById('infoUltimaVenda').innerText = ultimaVendaDados.hora + ' • R$ ' + Number(ultimaVendaDados.valorCobrado).toFixed(2).replace('.',',') + ' (' + ultimaVendaDados.forma + ')';
+    } else {
+      document.getElementById('infoUltimaVenda').innerText = 'Nenhuma venda hoje.';
+    }
+  });
+}
+function fecharCorrigir() { document.getElementById('modalCorrigir').style.display = 'none'; }
+function estornarUltima() {
+  if (!ultimaVendaChave || !ultimaVendaDados) { alert('Nenhuma venda para apagar.'); return; }
+  if (!confirm('Apagar esta venda de R$ ' + Number(ultimaVendaDados.valorCobrado).toFixed(2).replace('.',',') + ' sem imprimir?')) return;
+  var vc = Number(ultimaVendaDados.valorCobrado) || 0;
+  var po = Number(ultimaVendaDados.pesoOriginal) || 0;
+  var f = String(ultimaVendaDados.forma || '');
+  var vPix = 0, vDin = 0;
+  if (f === 'PIX') vPix = vc;
+  else if (f === 'DIN') vDin = vc;
+  else if (f.indexOf('MISTO') === 0) {
+    var mP = f.match(/PIX\s([\d,]+)/), mD = f.match(/DIN\s([\d,]+)/);
+    vPix = mP ? parseFloat(mP[1].replace(',','.')) : 0;
+    vDin = mD ? parseFloat(mD[1].replace(',','.')) : 0;
+  }
+  var ehAjuste = (f.indexOf('AJUSTE') === 0);
+  db.ref('vendasDia/' + ultimaVendaChave).remove();
+  db.ref('remessaContinua').transaction(function(r) {
+    r = r || {};
+    return {
+      frangos: Math.max(0, (r.frangos || 0) - (ehAjuste ? 0 : 1)),
+      kg: Math.max(0, (r.kg || 0) - po),
+      valor: Math.max(0, (r.valor || 0) - vc),
+      pix: Math.max(0, (r.pix || 0) - vPix),
+      din: Math.max(0, (r.din || 0) - vDin)
+    };
+  });
+  alert('✅ Venda apagada e caixa corrigido!');
+  fecharCorrigir();
+}
+function lancarAjuste(tipo) {
+  var val = parseFloat(document.getElementById('valAjuste').value.replace(',','.')) || 0;
+  if (val === 0) { alert('Digite um valor diferente de zero!'); return; }
+  var d = new Date();
+  var hr = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  var p = parseFloat(document.getElementById('precoKg').value.replace(',','.')) || 0;
+  var po = (p > 0) ? (val / p) : 0;
+  var vPix = (tipo === 'PIX') ? val : 0;
+  var vDin = (tipo === 'DIN') ? val : 0;
+  db.ref('vendasDia').push({ hora: hr, pesoOriginal: po, valorCobrado: val, forma: 'AJUSTE ' + tipo, ts: Date.now() });
+  db.ref('remessaContinua').transaction(function(r) {
+    r = r || {};
+    return {
+      frangos: (r.frangos || 0),
+      kg: Math.max(0, (r.kg || 0) + po),
+      valor: Math.max(0, (r.valor || 0) + val),
+      pix: Math.max(0, (r.pix || 0) + vPix),
+      din: Math.max(0, (r.din || 0) + vDin)
+    };
+  });
+  document.getElementById('valAjuste').value = '';
+  alert('✅ Ajuste de R$ ' + val.toFixed(2).replace('.',',') + ' (' + tipo + ') lançado sem imprimir!');
+  fecharCorrigir();
+} onclick="abrirCorrigir()">✏️ CORRIGIR</button>
   </div>
   <div class="status-box">
     <div class="dot" id="dotNuvem"></div>
