@@ -232,6 +232,7 @@ db.ref('filaImpressao').on('child_added', function(snap) {
     }, 600);
   }, 150);
 });
+});
 
   function carregarFoto(e) {
     var r = new FileReader();
@@ -429,7 +430,6 @@ function editarVendaItem(chave) {
   alert('✅ Ajuste de R$ ' + val.toFixed(2).replace('.',',') + ' (' + tipo + ') lançado sem imprimir!');
   fecharCorrigir();
 }
-   });
 </script>
 </body>
 </html>
