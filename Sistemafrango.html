@@ -225,7 +225,7 @@ db.ref('filaImpressao').on('child_added', function(snap) {
   document.getElementById('mostraTotal').innerText = 'R$ ' + item.valorCobrado.toFixed(2).replace('.', ',');
   falar(item.valorCobrado);
   setTimeout(function() {
-    window.print();
+    if (Date.now() - ultimoPrint > 4000) { ultimoPrint = Date.now(); window.print(); }
     setTimeout(function() {
       document.getElementById('mostraPeso').innerText = '0,000 kg';
       document.getElementById('mostraTotal').innerText = 'R$ 0,00';
@@ -255,6 +255,7 @@ db.ref('filaImpressao').on('child_added', function(snap) {
     document.getElementById('prevMobile').innerText = 'Etiqueta: ' + kgStr + ' | ' + totStr;
    if (pgto == 'MISTO') calcMisto();
   }
+ var ultimoPrint = 0;
   function imprimir() {
    if (!pgto) { alert('⚠️ Selecione PIX ou DINHEIRO antes de imprimir!'); return; }
     var p = parseFloat(document.getElementById('precoKg').value.replace(',','.')) || 0;
@@ -285,7 +286,7 @@ db.ref('remessaContinua').transaction(function(r) {
 
       if (modoCaixa === '1') {
         falar(vc);
-        window.print();
+        if (Date.now() - ultimoPrint > 4000) { ultimoPrint = Date.now(); window.print(); };
       } else {
         db.ref('filaImpressao').push({ pesoEtiqueta: pe, valorCobrado: vc, ts: Date.now() });
         var btn = document.getElementById('btnAcao');
