@@ -213,25 +213,17 @@ function calcMisto() {
       document.getElementById('dotNuvem').className = on ? 'dot on' : 'dot';
       document.getElementById('txtNuvem').innerText = on ? 'Nuvem Online' : 'Offline';
     });
-var jaImprimiu = {};
 db.ref('filaImpressao').on('child_added', function(snap) {
-  var id = snap.key;
-  var item = snap.val();
-  snap.ref.remove();
-  if (!item || modoCaixa !== '1' || jaImprimiu[id]) return;
-  if (item.ts && (Date.now() - item.ts > 8000)) return;
-  jaImprimiu[id] = true;
-  document.getElementById('mostraPeso').innerText = item.pesoEtiqueta.toFixed(3).replace('.', ',') + ' kg';
-  document.getElementById('mostraTotal').innerText = 'R$ ' + item.valorCobrado.toFixed(2).replace('.', ',');
-  falar(item.valorCobrado);
-  setTimeout(function() {
-    dispararImpressora();
+    var item = snap.val();
+    snap.ref.remove();
+    if (!item || modoCaixa !== '1') return;
+    document.getElementById('mostraPeso').innerText = item.pesoEtiqueta.toFixed(3).replace('.', ',') + ' kg';
+    document.getElementById('mostraTotal').innerText = 'R$ ' + item.valorCobrado.toFixed(2).replace('.', ',');
+    falar(item.valorCobrado);
     setTimeout(function() {
-      document.getElementById('mostraPeso').innerText = '0,000 kg';
-      document.getElementById('mostraTotal').innerText = 'R$ 0,00';
-    }, 600);
-  }, 150);
-});
+      window.print();
+    }, 200);
+  });
 });
 
   function carregarFoto(e) {
@@ -293,7 +285,7 @@ db.ref('remessaContinua').transaction(function(r) {
 
       if (modoCaixa === '1') {
         falar(vc);
-        dispararImpressora();
+        window.print();
       } else {
         db.ref('filaImpressao').push({ pesoEtiqueta: pe, valorCobrado: vc, ts: Date.now() });
         var btn = document.getElementById('btnAcao');
