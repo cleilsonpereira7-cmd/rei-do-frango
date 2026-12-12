@@ -44,11 +44,11 @@
     .etiqueta { display: none; }
     .prev-mobile { display: block; }
   }
-  @media print {
+@media print {
     @page { size: 100mm 150mm; margin: 0; }
-    body { background: #fff; padding: 0; display: block; height: auto; min-height: 0; }
-    .painel, .top-bar { display: none !important; }
-    .etiqueta { display: block !important; transform: none; box-shadow: none; margin: 0; }
+    html, body { width: 100mm; height: 150mm; overflow: hidden; background: #fff; padding: 0; margin: 0; display: block; }
+    .painel, .top-bar, .rodape-cnpj, #modalCorrigir { display: none !important; }
+    .etiqueta { display: block !important; transform: none; box-shadow: none; margin: 0; page-break-after: avoid; break-after: avoid; }
   }
  .rodape-cnpj { text-align: center; color: #ffffff; font-size: 23px; font-weight: bold; margin-top: 20px; letter-spacing: 0.8px; }
 @media print { .rodape-cnpj { display: none !important; } }
