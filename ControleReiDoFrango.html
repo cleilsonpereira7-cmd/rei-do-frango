@@ -225,13 +225,28 @@
   }
 
   function fecharDia() {
-    var vd = estado.vendas;
-    if (vd.length === 0 || !confirm('Fechar o dia de hoje?')) return;
-    var k = 0, v = 0, px = 0, dn = 0;
-    vd.forEach(function(x) { k += x.pesoOriginal; v += x.valorCobrado; if (x.forma === 'DIN') dn += x.valorCobrado; else px += x.valorCobrado; });
-    db.ref('historicoDias').push({ data: hojeStr(), frangos: vd.length, kg: k, valor: v, pix: px, din: dn });
-    db.ref('vendasDia').remove();
-  }
+  var vd = estado.vendas;
+  if (vd.length === 0 || !confirm('Fechar o dia de hoje?')) return;
+  var k = 0, v = 0, px = 0, dn = 0;
+  vd.forEach(function(x) {
+    k += Number(x.pesoOriginal) || 0;
+    v += Number(x.valorCobrado) || 0;
+    if (x.forma === 'DIN') dn += Number(x.valorCobrado) || 0;
+    else px += Number(x.valorCobrado) || 0;
+  });
+  db.ref('historicoDias').push({ data: hojeStr(), frangos: vd.length, kg: k, valor: v, pix: px, din: dn });
+  db.ref('remessaContinua').transaction(function(r) {
+    r = r || {};
+    return {
+      frangos: (r.frangos || 0) + vd.length,
+      kg: (r.kg || 0) + k,
+      valor: (r.valor || 0) + v,
+      pix: (r.pix || 0) + px,
+      din: (r.din || 0) + dn
+    };
+  });
+  db.ref('vendasDia').remove();
+}
 
   function zerarRem() {
     if (confirm('Zerar vendidos, retiradas e a carga comprada?')) {
