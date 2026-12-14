@@ -256,13 +256,22 @@
     }
   }
 
-  function baixarCSV() {
+function baixarCSV() {
   var hist = estado.hist;
   if (hist.length === 0) return alert('Sem dados.');
-  var h = hist[hist.length - 1];
+  var totFr = 0, totKg = 0, totPix = 0, totDin = 0, totVal = 0;
+  hist.forEach(function(d) {
+    totFr += Number(d.frangos || 0);
+    totKg += Number(d.kg || 0);
+    totPix += Number(d.pix || 0);
+    totDin += Number(d.din || 0);
+    totVal += Number(d.valor || 0);
+  });
+
+  var periodo = hist.length === 1 ? hist[0].data : (hist[0].data + ' a ' + hist[hist.length - 1].data);
   var cv = document.createElement('canvas');
   cv.width = 720;
-  cv.height = 680 + (hist.length > 1 ? hist.length * 36 + 60 : 0);
+  cv.height = 680 + (hist.length * 36 + 70);
   var ctx = cv.getContext('2d');
   ctx.fillStyle = '#181818';
   ctx.fillRect(0, 0, cv.width, cv.height);
@@ -276,22 +285,23 @@
   ctx.fillText('👑 REI DO FRANGO', cv.width / 2, 85);
 
   ctx.fillStyle = '#bbbbbb';
-  ctx.font = '24px sans-serif';
-  ctx.fillText('FECHAMENTO DO DIA • ' + h.data, cv.width / 2, 130);
+  ctx.font = '22px sans-serif';
+  ctx.fillText('FECHAMENTO DA REMESSA (' + hist.length + ' DIAS)', cv.width / 2, 125);
+  ctx.fillText(periodo, cv.width / 2, 155);
 
   ctx.strokeStyle = '#333333';
   ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(50, 158); ctx.lineTo(cv.width - 50, 158); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(50, 178); ctx.lineTo(cv.width - 50, 178); ctx.stroke();
 
   var fmt = function(n) { return 'R$ ' + Number(n || 0).toFixed(2).replace('.', ','); };
   var linhas = [
-    ['Frangos Vendidos:', h.frangos + ' un'],
-    ['Peso Total:', Number(h.kg || 0).toFixed(3).replace('.', ',') + ' kg'],
-    ['Recebido no PIX:', fmt(h.pix)],
-    ['Recebido em Dinheiro:', fmt(h.din)]
+    ['Total de Frangos:', totFr + ' un'],
+    ['Peso Total Vendido:', totKg.toFixed(3).replace('.', ',') + ' kg'],
+    ['Total no PIX:', fmt(totPix)],
+    ['Total em Dinheiro:', fmt(totDin)]
   ];
 
-  var y = 215;
+  var y = 230;
   linhas.forEach(function(item) {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#cccccc';
@@ -309,35 +319,33 @@
   ctx.textAlign = 'left';
   ctx.fillStyle = '#2ecc71';
   ctx.font = 'bold 28px sans-serif';
-  ctx.fillText('TOTAL DO DIA:', 68, y + 40);
+  ctx.fillText('TOTAL DA REMESSA:', 68, y + 40);
   ctx.textAlign = 'right';
   ctx.font = 'bold 34px sans-serif';
-  ctx.fillText(fmt(h.valor), cv.width - 68, y + 42);
+  ctx.fillText(fmt(totVal), cv.width - 68, y + 42);
 
-  if (hist.length > 1) {
-    y += 115;
+  y += 115;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffd700';
+  ctx.font = 'bold 22px sans-serif';
+  ctx.fillText('RESUMO POR DIA:', 60, y);
+  y += 38;
+  hist.forEach(function(d) {
+    ctx.fillStyle = '#aaaaaa';
+    ctx.font = '20px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#ffd700';
-    ctx.font = 'bold 22px sans-serif';
-    ctx.fillText('HISTÓRICO DO MÊS:', 60, y);
-    y += 38;
-    hist.forEach(function(d) {
-      ctx.fillStyle = '#aaaaaa';
-      ctx.font = '20px sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(d.data + ' (' + d.frangos + ' fr | ' + Number(d.kg || 0).toFixed(2).replace('.', ',') + ' kg)', 60, y);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(fmt(d.valor), cv.width - 60, y);
-      y += 36;
-    });
-  }
+    ctx.fillText(d.data + ' (' + d.frangos + ' fr | ' + Number(d.kg || 0).toFixed(2).replace('.', ',') + ' kg)', 60, y);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(fmt(d.valor), cv.width - 60, y);
+    y += 36;
+  });
 
   cv.toBlob(function(blob) {
-    var nome = 'Fechamento_ReiDoFrango_' + h.data.replace(/\//g, '-') + '.png';
+    var nome = 'Fechamento_Remessa_ReiDoFrango.png';
     var file = new File([blob], nome, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: 'Fechamento Rei do Frango' }).catch(function(){});
+      navigator.share({ files: [file], title: 'Fechamento Remessa Rei do Frango' }).catch(function(){});
     } else {
       var url = URL.createObjectURL(blob);
       window.open(url, '_blank');
