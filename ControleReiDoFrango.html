@@ -333,10 +333,16 @@
     });
   }
 
-  var a = document.createElement('a');
-  a.href = cv.toDataURL('image/png');
-  a.download = 'Fechamento_ReiDoFrango_' + h.data.replace(/\//g, '-') + '.png';
-  a.click();
+  cv.toBlob(function(blob) {
+    var nome = 'Fechamento_ReiDoFrango_' + h.data.replace(/\//g, '-') + '.png';
+    var file = new File([blob], nome, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'Fechamento Rei do Frango' }).catch(function(){});
+    } else {
+      var url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+    }
+  }, 'image/png');
 }
   function zerarMes() { if (confirm('Zerar Histórico Mensal?')) db.ref('historicoDias').remove(); }
 </script>
