@@ -352,7 +352,113 @@ function baixarCSV() {
     }
   }, 'image/png');
 }
-  function zerarMes() { if (confirm('Zerar Histórico Mensal?')) db.ref('historicoDias').remove(); }
+function zerarMes() {
+  var hist = estado.hist || [];
+  if (hist.length === 0) return alert('Nenhum dia fechado neste mês para salvar.');
+  var meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  var sug = meses[new Date().getMonth()] + '/' + new Date().getFullYear();
+  var nomeMes = prompt('Salvar fechamento de qual mês antes de zerar?', sug);
+  if (!nomeMes) return;
+  var fr = 0, kg = 0, px = 0, dn = 0, vl = 0;
+  hist.forEach(function(d) {
+    fr += Number(d.frangos || 0);
+    kg += Number(d.kg || 0);
+    px += Number(d.pix || 0);
+    dn += Number(d.din || 0);
+    vl += Number(d.valor || 0);
+  });
+  db.ref('historicoAnual').push({ mes: nomeMes.trim(), dias: hist.length, frangos: fr, kg: kg, pix: px, din: dn, valor: vl });
+  db.ref('historicoDias').remove();
+  alert('✅ Mês "' + nomeMes.trim() + '" salvo no Histórico Anual e zerado para o próximo mês!');
+}
+
+var listaAnual = [];
+db.ref('historicoAnual').on('value', function(snap) {
+  listaAnual = [];
+  snap.forEach(function(c) { var v = c.val(); v.key = c.key; listaAnual.push(v); });
+  var el = document.getElementById('infoAnual');
+  if (el) {
+    var totAno = listaAnual.reduce(function(s, m) { return s + Number(m.valor || 0); }, 0);
+    el.innerText = listaAnual.length + ' meses salvos • Total Ano: R$ ' + totAno.toFixed(2).replace('.', ',');
+  }
+});
+
+function baixarAnual() {
+  if (listaAnual.length === 0) return alert('Nenhum mês salvo no Histórico Anual ainda.');
+  var tFr = 0, tKg = 0, tPix = 0, tDin = 0, tVal = 0;
+  listaAnual.forEach(function(m) {
+    tFr += Number(m.frangos || 0);
+    tKg += Number(m.kg || 0);
+    tPix += Number(m.pix || 0);
+    tDin += Number(m.din || 0);
+    tVal += Number(m.valor || 0);
+  });
+  var cv = document.createElement('canvas');
+  cv.width = 720;
+  cv.height = 660 + (listaAnual.length * 42 + 60);
+  var ctx = cv.getContext('2d');
+  ctx.fillStyle = '#181818'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 6; ctx.strokeRect(18, 18, cv.width - 36, cv.height - 36);
+
+  ctx.fillStyle = '#ffd700'; ctx.font = 'bold 36px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('👑 REI DO FRANGO', cv.width / 2, 85);
+  ctx.fillStyle = '#bbbbbb'; ctx.font = '24px sans-serif';
+  ctx.fillText('BALANÇO ANUAL (' + listaAnual.length + ' MESES)', cv.width / 2, 130);
+
+  ctx.strokeStyle = '#333333'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(50, 158); ctx.lineTo(cv.width - 50, 158); ctx.stroke();
+
+  var fmt = function(n) { return 'R$ ' + Number(n || 0).toFixed(2).replace('.', ','); };
+  var topo = [
+    ['Frangos no Ano:', tFr + ' un'],
+    ['Peso Total no Ano:', tKg.toFixed(3).replace('.', ',') + ' kg'],
+    ['Total PIX no Ano:', fmt(tPix)],
+    ['Total Dinheiro no Ano:', fmt(tDin)]
+  ];
+  var y = 215;
+  topo.forEach(function(it) {
+    ctx.textAlign = 'left'; ctx.fillStyle = '#cccccc'; ctx.font = '26px sans-serif'; ctx.fillText(it[0], 60, y);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#ffffff'; ctx.font = 'bold 28px sans-serif'; ctx.fillText(it[1], cv.width - 60, y);
+    y += 58;
+  });
+
+  ctx.fillStyle = '#1e3a2f'; ctx.fillRect(48, y - 10, cv.width - 96, 78);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#2ecc71'; ctx.font = 'bold 28px sans-serif'; ctx.fillText('TOTAL DO ANO:', 68, y + 40);
+  ctx.textAlign = 'right'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(fmt(tVal), cv.width - 68, y + 42);
+
+  y += 115;
+  ctx.textAlign = 'left'; ctx.fillStyle = '#ffd700'; ctx.font = 'bold 22px sans-serif'; ctx.fillText('MESES FECHADOS:', 60, y);
+  y += 40;
+  listaAnual.forEach(function(m) {
+    ctx.fillStyle = '#cccccc'; ctx.font = '21px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(m.mes + ' (' + m.frangos + ' fr | ' + Number(m.kg || 0).toFixed(1).replace('.', ',') + ' kg)', 60, y);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#ffffff'; ctx.font = 'bold 21px sans-serif';
+    ctx.fillText(fmt(m.valor), cv.width - 60, y);
+    y += 42;
+  });
+
+  cv.toBlob(function(blob) {
+    var file = new File([blob], 'Balanco_Anual_ReiDoFrango.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'Balanço Anual Rei do Frango' }).catch(function(){});
+    } else {
+      window.open(URL.createObjectURL(blob), '_blank');
+    }
+  }, 'image/png');
+}
+
+(function() {
+  var btnZ = document.querySelector('[onclick*="zerarMes"]');
+  if (btnZ && btnZ.parentNode) {
+    btnZ.innerText = '📅 FECHAR E SALVAR MÊS';
+    var box = document.createElement('div');
+    box.style.cssText = 'margin-top:12px; padding:12px; background:#1c1c1c; border:1px solid #ffd700; border-radius:8px; text-align:center;';
+    box.innerHTML = '<div style="font-size:12px; color:#ffd700; font-weight:bold; margin-bottom:4px;">🏆 ACUMULADO DO ANO</div>' +
+      '<div id="infoAnual" style="font-size:13px; color:#fff; margin-bottom:8px;">0 meses salvos</div>' +
+      '<button type="button" onclick="baixarAnual()" style="width:100%; padding:10px; background:#ffd700; color:#000; border:none; border-radius:6px; font-weight:bold; font-size:13px; cursor:pointer;">📊 GERAR RELATÓRIO DO ANO</button>';
+    btnZ.parentNode.appendChild(box);
+  }
+})();
 </script>
 </body>
 </html>
