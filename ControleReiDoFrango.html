@@ -87,6 +87,12 @@
       <div style="display:flex;gap:8px;margin-top:8px;">
         <button class="btn" style="background:#28a745;flex:1" onclick="baixarCSV()">📥 BAIXAR PLANILHA</button>
         <button class="btn" style="background:#dc3545;width:auto;padding:10px 14px" onclick="zerarMes()">ZERAR MÊS</button>
+       </div>
+     <div style="margin-top:10px;padding:10px;background:#1c1c1c;border:1px solid #ffd700;border-radius:8px;text-align:center;">
+          <div style="font-size:11px;color:#ffd700;font-weight:bold;margin-bottom:3px;">🏆 ACUMULADO DO ANO</div>
+          <div id="infoAnual" style="font-size:12px;color:#fff;margin-bottom:6px;">0 meses salvos</div>
+          <button type="button" class="btn" onclick="baixarAnual()" style="width:100%;background:#ffd700;color:#000;font-weight:bold;padding:8px;">📊 GERAR RELATÓRIO DO ANO</button>
+        </div>
       </div>
     </div>
   </div>
@@ -447,18 +453,6 @@ function baixarAnual() {
   }, 'image/png');
 }
 
-(function() {
-  var btnZ = document.querySelector('[onclick*="zerarMes"]');
-  if (btnZ && btnZ.parentNode) {
-    btnZ.innerText = '📅 FECHAR E SALVAR MÊS';
-    var box = document.createElement('div');
-    box.style.cssText = 'margin-top:12px; padding:12px; background:#1c1c1c; border:1px solid #ffd700; border-radius:8px; text-align:center;';
-    box.innerHTML = '<div style="font-size:12px; color:#ffd700; font-weight:bold; margin-bottom:4px;">🏆 ACUMULADO DO ANO</div>' +
-      '<div id="infoAnual" style="font-size:13px; color:#fff; margin-bottom:8px;">0 meses salvos</div>' +
-      '<button type="button" onclick="baixarAnual()" style="width:100%; padding:10px; background:#ffd700; color:#000; border:none; border-radius:6px; font-weight:bold; font-size:13px; cursor:pointer;">📊 GERAR RELATÓRIO DO ANO</button>';
-    btnZ.parentNode.appendChild(box);
-  }
-})();
 </script>
 </body>
 </html>
