@@ -376,7 +376,7 @@ function zerarMes() {
     dn += Number(d.din || 0);
     vl += Number(d.valor || 0);
   });
-  db.ref('historicoAnual').push({ mes: nomeMes.trim(), dias: hist.length, frangos: fr, kg: kg, pix: px, din: dn, valor: vl }, function(err) {
+ db.ref('historicoAnual').push({ mes: nomeMes.trim(), dias: hist.length, frangos: fr, kg: kg, pix: px, din: dn, valor: vl, listaDias: hist }, function(err) {
     if (err) {
       alert('⚠️ Erro no Firebase: ' + err.message);
     } else {
@@ -397,13 +397,33 @@ function lerAnual() {
       el.innerText = listaAnual.length + ' meses salvos • Total Ano: R$ ' + totAno.toFixed(2).replace('.', ',');
     }
     if (boxM) {
-      boxM.innerHTML = listaAnual.map(function(m) {
-        return '<div style="display:flex;justify-content:space-between;padding:4px 6px;border-bottom:1px solid #333;">' +
-          '<span><b>' + m.mes + '</b> (' + m.frangos + ' fr | ' + Number(m.kg || 0).toFixed(1).replace('.', ',') + ' kg)</span>' +
-          '<span style="color:#2ecc71;font-weight:bold;">R$ ' + Number(m.valor || 0).toFixed(2).replace('.', ',') + '</span></div>';
+      boxM.innerHTML = listaAnual.map(function(m, idx) {
+        return '<div onclick="abrirDetalheMes(' + idx + ')" style="display:flex;justify-content:space-between;align-items:center;padding:7px 8px;margin-bottom:4px;background:#252525;border-radius:6px;cursor:pointer;">' +
+          '<span>🔍 <b>' + m.mes + '</b> <small style="color:#aaa;">(' + m.frangos + ' fr)</small></span>' +
+          '<span style="color:#2ecc71;font-weight:bold;">R$ ' + Number(m.valor || 0).toFixed(2).replace('.', ',') + ' ▸</span></div>';
       }).join('');
     }
   });
+}
+
+function abrirDetalheMes(idx) {
+  var m = listaAnual[idx];
+  if (!m) return;
+  var fmt = function(n) { return 'R$ ' + Number(n || 0).toFixed(2).replace('.', ','); };
+  var msg = '📅 DETALHES DE ' + m.mes.toUpperCase() + '\n' +
+    '────────────────────\n' +
+    '🐔 Frangos: ' + m.frangos + ' un (' + (m.dias || 0) + ' dias)\n' +
+    '⚖️ Peso Total: ' + Number(m.kg || 0).toFixed(3).replace('.', ',') + ' kg\n' +
+    '💠 Total PIX: ' + fmt(m.pix) + '\n' +
+    '💵 Total Dinheiro: ' + fmt(m.din) + '\n' +
+    '💰 FATURAMENTO: ' + fmt(m.valor) + '\n';
+  if (m.listaDias && m.listaDias.length) {
+    msg += '────────────────────\n📋 DIAS DO MÊS:\n';
+    m.listaDias.forEach(function(d) {
+      msg += '• ' + d.data + ': ' + d.frangos + ' fr | ' + Number(d.kg || 0).toFixed(2).replace('.', ',') + ' kg | ' + fmt(d.valor) + '\n';
+    });
+  }
+  alert(msg);
 }
 setTimeout(lerAnual, 800);
 function baixarAnual() {
