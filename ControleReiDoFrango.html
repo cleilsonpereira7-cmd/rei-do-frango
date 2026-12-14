@@ -381,12 +381,7 @@ function zerarMes() {
       alert('✅ Mês "' + nomeMes.trim() + '" salvo com sucesso no Histórico Anual!');
     }
   });
-}
-  db.ref('historicoAnual').push({ mes: nomeMes.trim(), dias: hist.length, frangos: fr, kg: kg, pix: px, din: dn, valor: vl });
-  db.ref('historicoDias').remove();
-  alert('✅ Mês "' + nomeMes.trim() + '" salvo no Histórico Anual e zerado para o próximo mês!');
-}
-
+ }
 var listaAnual = [];
 db.ref('historicoAnual').on('value', function(snap) {
   listaAnual = [];
