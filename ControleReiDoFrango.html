@@ -257,13 +257,87 @@
   }
 
   function baixarCSV() {
-    var hist = estado.hist;
-    if (hist.length === 0) return alert('Sem dados.');
-    var c = 'Data;Frangos;Kg;Pix;Dinheiro;Total\n';
-    hist.forEach(function(h) { c += h.data+';'+h.frangos+';'+h.kg.toFixed(3).replace('.',',')+';'+(h.pix||0).toFixed(2).replace('.',',')+';'+(h.din||0).toFixed(2).replace('.',',')+';'+(h.valor||0).toFixed(2).replace('.',',')+'\n'; });
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], {type:'text/csv;charset=utf-8;'})); a.download = 'Relatorio_ReiDoFrango.csv'; a.click();
+  var hist = estado.hist;
+  if (hist.length === 0) return alert('Sem dados.');
+  var h = hist[hist.length - 1];
+  var cv = document.createElement('canvas');
+  cv.width = 720;
+  cv.height = 680 + (hist.length > 1 ? hist.length * 36 + 60 : 0);
+  var ctx = cv.getContext('2d');
+  ctx.fillStyle = '#181818';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(18, 18, cv.width - 36, cv.height - 36);
+
+  ctx.fillStyle = '#ffd700';
+  ctx.font = 'bold 36px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('👑 REI DO FRANGO', cv.width / 2, 85);
+
+  ctx.fillStyle = '#bbbbbb';
+  ctx.font = '24px sans-serif';
+  ctx.fillText('FECHAMENTO DO DIA • ' + h.data, cv.width / 2, 130);
+
+  ctx.strokeStyle = '#333333';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(50, 158); ctx.lineTo(cv.width - 50, 158); ctx.stroke();
+
+  var fmt = function(n) { return 'R$ ' + Number(n || 0).toFixed(2).replace('.', ','); };
+  var linhas = [
+    ['Frangos Vendidos:', h.frangos + ' un'],
+    ['Peso Total:', Number(h.kg || 0).toFixed(3).replace('.', ',') + ' kg'],
+    ['Recebido no PIX:', fmt(h.pix)],
+    ['Recebido em Dinheiro:', fmt(h.din)]
+  ];
+
+  var y = 215;
+  linhas.forEach(function(item) {
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#cccccc';
+    ctx.font = '26px sans-serif';
+    ctx.fillText(item[0], 60, y);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText(item[1], cv.width - 60, y);
+    y += 58;
+  });
+
+  ctx.fillStyle = '#1e3a2f';
+  ctx.fillRect(48, y - 10, cv.width - 96, 78);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#2ecc71';
+  ctx.font = 'bold 28px sans-serif';
+  ctx.fillText('TOTAL DO DIA:', 68, y + 40);
+  ctx.textAlign = 'right';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText(fmt(h.valor), cv.width - 68, y + 42);
+
+  if (hist.length > 1) {
+    y += 115;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffd700';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText('HISTÓRICO DO MÊS:', 60, y);
+    y += 38;
+    hist.forEach(function(d) {
+      ctx.fillStyle = '#aaaaaa';
+      ctx.font = '20px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(d.data + ' (' + d.frangos + ' fr | ' + Number(d.kg || 0).toFixed(2).replace('.', ',') + ' kg)', 60, y);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(fmt(d.valor), cv.width - 60, y);
+      y += 36;
+    });
   }
 
+  var a = document.createElement('a');
+  a.href = cv.toDataURL('image/png');
+  a.download = 'Fechamento_ReiDoFrango_' + h.data.replace(/\//g, '-') + '.png';
+  a.click();
+}
   function zerarMes() { if (confirm('Zerar Histórico Mensal?')) db.ref('historicoDias').remove(); }
 </script>
 </body>
