@@ -60,7 +60,7 @@
     <button class="btn-nav btn-ctrl" onclick="abrirTela('ControleReiDoFrango.html')">📊 CONTROLE</button>
     <button class="btn-nav btn-env" onclick="abrirTela('EnvelopesReiDoFrango.html')">✉️ ENVELOPES</button>
   <button class="btn-nav btn-ctrl" style="color:#ffffff;" onclick="abrirCorrigir()">✏️ CORRIGIR</button>
-   <button type="button" class="btn-nav btn-ctrl" style="color:#ffffff; border-color:#ffd700;" onclick="imprimir(true)">💾 REGISTRAR</button>
+   <button type="button" class="btn-nav btn-ctrl" style="color:#ffffff;" onclick="imprimir(true)">💾 REGISTRAR</button>
   </div>
   <div class="status-box">
     <div class="dot" id="dotNuvem"></div>
@@ -268,7 +268,7 @@ function dispararImpressora() {
   window.print();
   setTimeout(function() { imprimindoAgora = false; }, 6000);
 }
-  function imprimir() {
+  function imprimir(Registrar) {
    if (!pgto) { alert('⚠️ Selecione PIX ou DINHEIRO antes de imprimir!'); return; }
     var p = parseFloat(document.getElementById('precoKg').value.replace(',','.')) || 0;
     var vo = parseFloat(document.getElementById('valorDesejado').value.replace(',','.')) || 0;
@@ -296,6 +296,7 @@ db.ref('remessaContinua').transaction(function(r) {
   };
 });
 
+     if (!Registrar) {
       if (modoCaixa === '1') {
         falar(vc);
         window.print();
@@ -305,6 +306,9 @@ db.ref('remessaContinua').transaction(function(r) {
         btn.innerText = '✅ ENVIADO PARA O CAIXA!';
         setTimeout(atualizarUIModo, 1200);
       }
+    } else {
+      alert('✅ Venda de R$ ' + vc.toFixed(2).replace('.', ',') + ' registrada sem imprimir!');
+    }
     
     setTimeout(function() {
       document.getElementById('valorDesejado').value = '';
