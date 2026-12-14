@@ -383,16 +383,18 @@ function zerarMes() {
   });
  }
 var listaAnual = [];
-db.ref('historicoAnual').on('value', function(snap) {
-  listaAnual = [];
-  snap.forEach(function(c) { var v = c.val(); v.key = c.key; listaAnual.push(v); });
-  var el = document.getElementById('infoAnual');
-  if (el) {
-    var totAno = listaAnual.reduce(function(s, m) { return s + Number(m.valor || 0); }, 0);
-    el.innerText = listaAnual.length + ' meses salvos • Total Ano: R$ ' + totAno.toFixed(2).replace('.', ',');
-  }
-});
-
+function lerAnual() {
+  db.ref('historicoAnual').on('value', function(snap) {
+    listaAnual = [];
+    snap.forEach(function(c) { var v = c.val(); v.key = c.key; listaAnual.push(v); });
+    var el = document.getElementById('infoAnual');
+    if (el) {
+      var totAno = listaAnual.reduce(function(s, m) { return s + Number(m.valor || 0); }, 0);
+      el.innerText = listaAnual.length + ' meses salvos • Total Ano: R$ ' + totAno.toFixed(2).replace('.', ',');
+    }
+  });
+}
+setTimeout(lerAnual, 800);
 function baixarAnual() {
   if (listaAnual.length === 0) return alert('Nenhum mês salvo no Histórico Anual ainda.');
   var tFr = 0, tKg = 0, tPix = 0, tDin = 0, tVal = 0;
