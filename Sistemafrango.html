@@ -43,8 +43,9 @@
     body { flex-direction: column; overflow-y: auto; align-items: center; }
     .etiqueta { display: none; }
     .prev-mobile { display: block; }
-    .nav-btns { gap: 4px; width: 100%; justify-content: space-between; }
-    .btn-nav { padding: 6px 4px; font-size: 10.5px; flex: 1; justify-content: center; }
+    .top-bar { max-width: 390px; width: 95%; }
+    .nav-btns { display: flex !important; flex-wrap: nowrap !important; gap: 4px; width: 100%; justify-content: space-between; }
+    .btn-nav { padding: 7px 3px; font-size: 9.5px; flex: 1; justify-content: center; white-space: nowrap; }
   }
 @media print {
     @page { size: 100mm 150mm; margin: 0; }
