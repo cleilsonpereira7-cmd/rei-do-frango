@@ -267,7 +267,7 @@
   if (boxRank) {
     if (todosDias.length > 0) {
       var nomes = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-      var soma =, qtd =, frS =;
+  var soma = new Array(7).fill(0), qtd = new Array(7).fill(0), frS = new Array(7).fill(0);
       todosDias.forEach(function(d) {
         var p = String(d.data || '').split('/');
         if (p.length === 3) {
