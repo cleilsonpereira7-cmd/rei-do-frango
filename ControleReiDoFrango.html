@@ -61,12 +61,14 @@
       <div class="inputs-carga">
         <div class="campo-c"><label>Frangos Comprados (Qtd):</label><input type="number" id="compFrangos" placeholder="Ex: 150" oninput="salvarCompra()"></div>
         <div class="campo-c"><label>Peso Comprado (kg):</label><input type="text" id="compKg" placeholder="Ex: 420,000" oninput="salvarCompra()"></div>
+       <div class="campo-c"><label>Custo Total (R$):</label><input type="text" id="compCusto" placeholder="Ex: 1.850,00" oninput="salvarCompra()"></div>
       </div>
       <div class="saldo-grid">
         <div class="mini-box"><span>VENDIDOS</span><b id="vendRem" style="color:#4dd0e1">0 fr | 0,000 kg</b></div>
         <div class="mini-box"><span>RETIRADAS</span><b id="retRem" style="color:#d291ff">0 fr | 0,000 kg</b></div>
         <div class="mini-box"><span>RESTAM</span><b id="restRem" style="color:#ffd700">0 fr | 0,000 kg</b></div>
       </div>
+     <div id="boxLucroRem" style="font-size:12px;color:#ccc;margin-bottom:6px;">Lucro Líquido da Remessa: <b id="lucroRem" style="color:#ffd700;">R$ 0,00</b></div>
       <div style="font-size:11.5px;color:#ccc;margin-bottom:3px;">Faturamento da Remessa: <b id="fatRem" style="color:#28a745">R$ 0,00</b></div>
       <div class="balanco-box" id="boxBalanco">Informe acima os frangos e kg comprados na carga.</div>
       <button class="btn" style="background:#dc3545" onclick="zerarRem()">🏁 FIM DA REMESSA (INICIAR NOVA CARGA)</button>
@@ -161,7 +163,8 @@
   function salvarCompra() {
     db.ref('compraRemessa').set({
       frangos: document.getElementById('compFrangos').value,
-      kg: document.getElementById('compKg').value
+      kg: document.getElementById('compKg').value,
+     custo: document.getElementById('compCusto').value
     });
   }
   function addRetirada(tipo) {
@@ -205,6 +208,15 @@
     document.getElementById('retRem').innerText = rets.length + ' fr | ' + retKg.toFixed(3).replace('.',',') + ' kg';
     document.getElementById('restRem').innerText = (cFrangos > 0 ? restFr + ' fr' : '-') + ' | ' + (cKg > 0 ? restKg.toFixed(3).replace('.',',') + ' kg' : '-');
     document.getElementById('fatRem').innerText = 'R$ ' + vVal.toFixed(2).replace('.',',');
+   var cVal = parseFloat(String(comp.custo || '').replace(/\./g, '').replace(',', '.')) || 0;
+  var elCusto = document.getElementById('compCusto');
+  if (elCusto && document.activeElement !== elCusto) elCusto.value = comp.custo || '';
+  var lucro = vVal - cVal;
+  var elLucro = document.getElementById('lucroRem');
+  if (elLucro) {
+    elLucro.innerText = (lucro < 0 ? '- R$ ' : 'R$ ') + Math.abs(lucro).toFixed(2).replace('.', ',');
+    elLucro.style.color = cVal === 0 ? '#ffd700' : (lucro >= 0 ? '#2ecc71' : '#ff6b6b');
+  }
 
     var bal = document.getElementById('boxBalanco');
     if (cKg === 0 && cFrangos === 0) { bal.style.color = '#aaa'; bal.innerText = 'Informe acima os frangos e kg comprados na carga.'; }
