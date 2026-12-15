@@ -206,7 +206,10 @@
 
     document.getElementById('vendRem').innerText = vFrangos + ' fr | ' + vKg.toFixed(3).replace('.',',') + ' kg';
     document.getElementById('retRem').innerText = rets.length + ' fr | ' + retKg.toFixed(3).replace('.',',') + ' kg';
-    document.getElementById('restRem').innerText = (cFrangos > 0 ? restFr + ' fr' : '-') + ' | ' + (cKg > 0 ? restKg.toFixed(3).replace('.',',') + ' kg' : '-');
+ var pFr = Number(comp.perdaFr || 0), pKg = Number(comp.perdaKg || 0);
+  restFr -= pFr;
+  restKg -= pKg;
+   document.getElementById('restRem').innerText = (cFrangos > 0 ? restFr + ' fr' : '-') + ' | ' + (cKg > 0 ? restKg.toFixed(3).replace('.',',') + ' kg' : '-');
     document.getElementById('fatRem').innerText = 'R$ ' + vVal.toFixed(2).replace('.',',');
    var cVal = parseFloat(String(comp.custo || '').replace(/\./g, '').replace(',', '.')) || 0;
   var elCusto = document.getElementById('compCusto');
@@ -220,9 +223,7 @@
 
     var bal = document.getElementById('boxBalanco');
     if (cKg === 0 && cFrangos === 0) { bal.style.color = '#aaa'; bal.innerText = 'Informe acima os frangos e kg comprados na carga.'; }
-     var pFr = Number(comp.perdaFr || 0), pKg = Number(comp.perdaKg || 0);
-  restFr -= pFr;
-  restKg -= pKg;
+
     else if (totSaidaKg > cKg && cKg > 0) { bal.style.color = '#28a745'; bal.innerText = '📈 GANHO DE PESO: +' + (totSaidaKg - cKg).toFixed(3).replace('.',',') + ' kg acima da compra!'; }
     else if (cFrangos > 0 && restFr <= 0) { var dif = totSaidaKg - cKg; bal.style.color = dif >= 0 ? '#28a745' : '#ff6b6b'; bal.innerText = (dif >= 0 ? '✅ CARGA FINALIZADA — GANHO: +' : '📉 CARGA FINALIZADA — PERDA/QUEBRA: ') + dif.toFixed(3).replace('.',',') + ' kg'; }
     else { bal.style.color = '#ffd700'; bal.innerText = '⏳ Em andamento: faltam ' + Math.max(0, restFr) + ' frangos (' + Math.max(0, restKg).toFixed(3).replace('.',',') + ' kg)'; }
