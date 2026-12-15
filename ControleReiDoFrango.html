@@ -220,6 +220,9 @@
 
     var bal = document.getElementById('boxBalanco');
     if (cKg === 0 && cFrangos === 0) { bal.style.color = '#aaa'; bal.innerText = 'Informe acima os frangos e kg comprados na carga.'; }
+     var pFr = Number(comp.perdaFr || 0), pKg = Number(comp.perdaKg || 0);
+  restFr -= pFr;
+  restKg -= pKg;
     else if (totSaidaKg > cKg && cKg > 0) { bal.style.color = '#28a745'; bal.innerText = '📈 GANHO DE PESO: +' + (totSaidaKg - cKg).toFixed(3).replace('.',',') + ' kg acima da compra!'; }
     else if (cFrangos > 0 && restFr <= 0) { var dif = totSaidaKg - cKg; bal.style.color = dif >= 0 ? '#28a745' : '#ff6b6b'; bal.innerText = (dif >= 0 ? '✅ CARGA FINALIZADA — GANHO: +' : '📉 CARGA FINALIZADA — PERDA/QUEBRA: ') + dif.toFixed(3).replace('.',',') + ' kg'; }
     else { bal.style.color = '#ffd700'; bal.innerText = '⏳ Em andamento: faltam ' + Math.max(0, restFr) + ' frangos (' + Math.max(0, restKg).toFixed(3).replace('.',',') + ' kg)'; }
@@ -244,10 +247,28 @@
         '<div style="width:100%;height:7px;background:#2b2b2b;border-radius:4px;overflow:hidden;">' +
           '<div style="width:' + pct + '%;height:100%;background:' + corBar + ';transition:width 0.3s;"></div>' +
         '</div>' + alertaEst + '</div>';
+     elPro.innerHTML += '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #2b2b2b;display:flex;justify-content:space-between;align-items:center;font-size:11px;">' +
+        '<span style="color:#ff8a80;">' + (pFr > 0 || pKg > 0 ? '⚠️ Perdas: ' + pFr + ' fr (' + pKg.toFixed(2).replace('.', ',') + ' kg)' : '✅ Sem perdas na carga') + '</span>' +
+        '<button type="button" onclick="registrarPerda()" style="background:#3a1c1c;color:#ff8a80;border:1px solid #662d2d;border-radius:5px;padding:3px 8px;font-size:10px;font-weight:bold;cursor:pointer;">+ Registrar Perda</button>' +
+      '</div>';
     } else {
       elPro.innerHTML = '';
     }
   }
+   window.registrarPerda = function() {
+  var qFr = parseInt(prompt('Quantos frangos morreram/perderam? (Digite 0 se for só perda de peso):', '1'), 10);
+  if (isNaN(qFr) || qFr < 0) return;
+  var qKgStr = prompt('Qual o peso perdido em KG? (Ex: 2,850):', '0');
+  if (qKgStr === null) return;
+  var qKg = parseFloat(String(qKgStr).replace(',', '.')) || 0;
+  if (qFr === 0 && qKg === 0) return;
+  db.ref('compraRemessa').transaction(function(c) {
+    c = c || {};
+    c.perdaFr = Number(c.perdaFr || 0) + qFr;
+    c.perdaKg = Number(c.perdaKg || 0) + qKg;
+    return c;
+  });
+};
    
     var km = 0, vm = 0, fm = 0;
     hist.forEach(function(h) { km += h.kg; vm += h.valor; fm += h.frangos; });
