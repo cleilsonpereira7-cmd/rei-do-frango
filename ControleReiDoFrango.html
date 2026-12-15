@@ -223,7 +223,32 @@
     else if (totSaidaKg > cKg && cKg > 0) { bal.style.color = '#28a745'; bal.innerText = '📈 GANHO DE PESO: +' + (totSaidaKg - cKg).toFixed(3).replace('.',',') + ' kg acima da compra!'; }
     else if (cFrangos > 0 && restFr <= 0) { var dif = totSaidaKg - cKg; bal.style.color = dif >= 0 ? '#28a745' : '#ff6b6b'; bal.innerText = (dif >= 0 ? '✅ CARGA FINALIZADA — GANHO: +' : '📉 CARGA FINALIZADA — PERDA/QUEBRA: ') + dif.toFixed(3).replace('.',',') + ' kg'; }
     else { bal.style.color = '#ffd700'; bal.innerText = '⏳ Em andamento: faltam ' + Math.max(0, restFr) + ' frangos (' + Math.max(0, restKg).toFixed(3).replace('.',',') + ' kg)'; }
-
+   var elPro = document.getElementById('painelProRem');
+  if (!elPro && bal && bal.parentNode) {
+    elPro = document.createElement('div');
+    elPro.id = 'painelProRem';
+    bal.parentNode.insertBefore(elPro, bal.nextSibling);
+  }
+  if (elPro) {
+    if (cFrangos > 0) {
+      var pct = Math.max(0, Math.min(100, Math.round((restFr / cFrangos) * 100)));
+      var corBar = restFr <= 10 ? '#ff4d4d' : (pct <= 35 ? '#ffd700' : '#2ecc71');
+      var alertaEst = restFr <= 10 ? '<div style="color:#ff6b6b;font-weight:bold;font-size:11px;margin-top:4px;">🚨 ESTOQUE BAIXO (' + Math.max(0, restFr) + ' fr): HORA DE PEDIR NOVA CARGA!</div>' : '';
+      var tFr = vFrangos > 0 ? (vVal / vFrangos) : 0;
+      var tKg = vKg > 0 ? (vVal / vKg) : 0;
+      elPro.innerHTML = '<div style="margin:6px 0 8px 0;background:#1a1a1a;padding:8px 10px;border-radius:8px;border:1px solid #333;">' +
+        '<div style="display:flex;justify-content:space-between;font-size:11px;color:#bbb;margin-bottom:4px;">' +
+          '<span>📦 Estoque Restante: <b style="color:' + corBar + ';">' + pct + '%</b></span>' +
+          '<span>🎯 Média: <b style="color:#fff;">R$ ' + tFr.toFixed(2).replace('.', ',') + '/fr</b> • <b style="color:#4dd0e1;">R$ ' + tKg.toFixed(2).replace('.', ',') + '/kg</b></span>' +
+        '</div>' +
+        '<div style="width:100%;height:7px;background:#2b2b2b;border-radius:4px;overflow:hidden;">' +
+          '<div style="width:' + pct + '%;height:100%;background:' + corBar + ';transition:width 0.3s;"></div>' +
+        '</div>' + alertaEst + '</div>';
+    } else {
+      elPro.innerHTML = '';
+    }
+  }
+   
     var km = 0, vm = 0, fm = 0;
     hist.forEach(function(h) { km += h.kg; vm += h.valor; fm += h.frangos; });
     document.getElementById('kgMes').innerText = km.toFixed(3).replace('.',',') + ' kg';
