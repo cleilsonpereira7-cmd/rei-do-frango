@@ -127,7 +127,7 @@
         firebase.initializeApp(firebaseConfig);
         db = firebase.database();
       }
-     lerAnual();
+     if (typeof lerAnual === 'function') lerAnual();
       iniciarListeners();
     } else { alert('Senha incorreta!'); }
   }
