@@ -253,6 +253,56 @@
     hist.forEach(function(h) { km += h.kg; vm += h.valor; fm += h.frangos; });
     document.getElementById('kgMes').innerText = km.toFixed(3).replace('.',',') + ' kg';
     document.getElementById('resMes').innerText = fm + ' frangos | ' + hist.length + ' dias | R$ ' + vm.toFixed(2).replace('.',',');
+   var todosDias = hist.slice();
+  (listaAnual || []).forEach(function(m) {
+    if (m.listaDias) todosDias = todosDias.concat(m.listaDias);
+  });
+  var boxRank = document.getElementById('painelRankingSem');
+  var elRes = document.getElementById('resMes');
+  if (!boxRank && elRes && elRes.parentNode) {
+    boxRank = document.createElement('div');
+    boxRank.id = 'painelRankingSem';
+    elRes.parentNode.appendChild(boxRank);
+  }
+  if (boxRank) {
+    if (todosDias.length > 0) {
+      var nomes = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      var soma =, qtd =, frS =;
+      todosDias.forEach(function(d) {
+        var p = String(d.data || '').split('/');
+        if (p.length === 3) {
+          var dt = new Date(Number(p[2]), Number(p[1]) - 1, Number(p[0]));
+          var w = dt.getDay();
+          soma[w] += Number(d.valor || 0);
+          frS[w] += Number(d.frangos || 0);
+          qtd[w]++;
+        }
+      });
+      var melhorIdx = -1, melhorMed = 0, maxMed = 0;
+      for (var i = 0; i < 7; i++) {
+        var med = qtd[i] ? (soma[i] / qtd[i]) : 0;
+        if (med > maxMed) maxMed = med;
+        if (med > melhorMed) { melhorMed = med; melhorIdx = i; }
+      }
+      if (melhorIdx >= 0) {
+        var medFr = Math.round(frS[melhorIdx] / qtd[melhorIdx]);
+        var barras = nomes.map(function(nm, idx) {
+          var mDia = qtd[idx] ? (soma[idx] / qtd[idx]) : 0;
+          var alt = maxMed > 0 ? Math.max(4, Math.round((mDia / maxMed) * 28)) : 4;
+          var cor = idx === melhorIdx ? '#ffd700' : (qtd[idx] ? '#2ecc71' : '#333');
+          return '<div style="flex:1;text-align:center;"><div style="height:30px;display:flex;align-items:flex-end;justify-content:center;">' +
+            '<div style="width:14px;height:' + alt + 'px;background:' + cor + ';border-radius:3px;"></div></div>' +
+            '<div style="font-size:10px;color:' + (idx === melhorIdx ? '#ffd700' : '#999') + ';margin-top:2px;">' + nm + '</div></div>';
+        }).join('');
+        boxRank.innerHTML = '<div style="margin-top:10px;padding:10px;background:#1a1a1a;border:1px solid #333;border-radius:8px;text-align:left;">' +
+          '<div style="font-size:11px;color:#ffd700;font-weight:bold;">🏆 MELHOR DIA DA SEMANA: <span style="color:#fff;">' + nomes[melhorIdx].toUpperCase() + '</span></div>' +
+          '<div style="font-size:11px;color:#bbb;margin:2px 0 8px 0;">Média de <b style="color:#2ecc71;">' + medFr + ' frangos</b> • <b style="color:#2ecc71;">R$ ' + melhorMed.toFixed(2).replace('.', ',') + '</b>/dia</div>' +
+          '<div style="display:flex;gap:4px;align-items:flex-end;">' + barras + '</div></div>';
+      }
+    } else {
+      boxRank.innerHTML = '';
+    }
+  }
   }
 
   function delVenda(key) {
