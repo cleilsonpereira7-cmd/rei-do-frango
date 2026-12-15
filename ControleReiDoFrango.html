@@ -500,11 +500,42 @@ function abrirDetalheMes(idx) {
   var velho = document.getElementById('modalMesPro');
   if (velho) velho.remove();
 
+  var top3Html = '';
+  if (m.listaDias && m.listaDias.length) {
+    var nomes = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    var soma = new Array(7).fill(0), qtd = new Array(7).fill(0), frS = new Array(7).fill(0);
+    m.listaDias.forEach(function(d) {
+      var p = String(d.data || '').split('/');
+      if (p.length === 3) {
+        var w = new Date(Number(p[2]), Number(p[1]) - 1, Number(p[0])).getDay();
+        soma[w] += Number(d.valor || 0);
+        frS[w] += Number(d.frangos || 0);
+        qtd[w]++;
+      }
+    });
+    var rank = [];
+    for (var i = 0; i < 7; i++) {
+      if (qtd[i] > 0) rank.push({ dia: nomes[i], medVal: soma[i] / qtd[i], medFr: Math.round(frS[i] / qtd[i]) });
+    }
+    rank.sort(function(a, b) { return b.medVal - a.medVal; });
+    var top3 = rank.slice(0, 3);
+    var med = ['🥇', '🥈', '🥉'];
+    if (top3.length) {
+      top3Html = '<div style="margin-top:10px;background:#222;border:1px solid #444;border-radius:8px;padding:8px 10px;">' +
+        '<div style="font-size:11px;color:#ffd700;font-weight:bold;margin-bottom:5px;">🏆 TOP 3 DIAS DA SEMANA NO MÊS:</div>' +
+        top3.map(function(t, k) {
+          return '<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;color:#eee;">' +
+            '<span>' + med[k] + ' <b>' + t.dia + '</b> <small style="color:#aaa;">(média ' + t.medFr + ' fr)</small></span>' +
+            '<b style="color:#2ecc71;">' + fmt(t.medVal) + '/dia</b></div>';
+        }).join('') + '</div>';
+    }
+  }
+
   var diasHtml = '';
   if (m.listaDias && m.listaDias.length) {
     diasHtml = '<div style="margin-top:10px;border-top:1px solid #333;padding-top:8px;">' +
       '<div style="font-size:11px;color:#ffd700;font-weight:bold;margin-bottom:6px;">📋 DIAS DO MÊS:</div>' +
-      '<div style="max-height:140px;overflow-y:auto;">' +
+      '<div style="max-height:130px;overflow-y:auto;">' +
       m.listaDias.map(function(d) {
         return '<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid #262626;color:#ccc;">' +
           '<span>• ' + d.data + ' <small style="color:#888;">(' + d.frangos + ' fr | ' + Number(d.kg || 0).toFixed(2).replace('.', ',') + ' kg)</small></span>' +
@@ -520,16 +551,17 @@ function abrirDetalheMes(idx) {
       '<span style="font-size:15px;font-weight:bold;color:#ffd700;">📅 ' + m.mes.toUpperCase() + '</span>' +
       '<button onclick="document.getElementById(\'modalMesPro\').remove()" style="background:#2a2a2a;border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-weight:bold;cursor:pointer;">✕</button>' +
     '</div>' +
-    '<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:14px;"><span style="color:#bbb;">🐔 Frangos:</span><b>' + m.frangos + ' un (' + (m.dias || 0) + ' dias)</b></div>' +
-    '<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:14px;"><span style="color:#bbb;">⚖️ Peso Total:</span><b>' + Number(m.kg || 0).toFixed(3).replace('.', ',') + ' kg</b></div>' +
-    '<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:14px;"><span style="color:#bbb;">💠 Total PIX:</span><b>' + fmt(m.pix) + '</b></div>' +
-    '<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:14px;"><span style="color:#bbb;">💵 Total Dinheiro:</span><b>' + fmt(m.din) + '</b></div>' +
-    '<div style="background:#1e3a2f;border-radius:8px;padding:10px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;">' +
+    '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:14px;"><span style="color:#bbb;">🐔 Frangos:</span><b>' + m.frangos + ' un (' + (m.dias || 0) + ' dias)</b></div>' +
+    '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:14px;"><span style="color:#bbb;">⚖️ Peso Total:</span><b>' + Number(m.kg || 0).toFixed(3).replace('.', ',') + ' kg</b></div>' +
+    '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:14px;"><span style="color:#bbb;">💠 Total PIX:</span><b>' + fmt(m.pix) + '</b></div>' +
+    '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:14px;"><span style="color:#bbb;">💵 Total Dinheiro:</span><b>' + fmt(m.din) + '</b></div>' +
+    '<div style="background:#1e3a2f;border-radius:8px;padding:10px 12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;">' +
       '<span style="color:#2ecc71;font-weight:bold;font-size:13px;">💰 FATURAMENTO:</span>' +
       '<span style="color:#2ecc71;font-weight:bold;font-size:18px;">' + fmt(m.valor) + '</span>' +
     '</div>' +
+    top3Html +
     diasHtml +
-    '<button onclick="gerarImagemMesUnico(' + idx + ')" style="width:100%;margin-top:14px;padding:11px;background:#ffd700;color:#000;border:none;border-radius:8px;font-weight:bold;font-size:13px;cursor:pointer;">🖨️ GERAR COMPROVANTE DO MÊS</button>' +
+    '<button onclick="gerarImagemMesUnico(' + idx + ')" style="width:100%;margin-top:12px;padding:11px;background:#ffd700;color:#000;border:none;border-radius:8px;font-weight:bold;font-size:13px;cursor:pointer;">🖨️ GERAR COMPROVANTE DO MÊS</button>' +
     '<button onclick="document.getElementById(\'modalMesPro\').remove()" style="width:100%;margin-top:8px;padding:9px;background:transparent;color:#aaa;border:1px solid #444;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer;">FECHAR</button>' +
   '</div>';
   document.body.appendChild(modal);
