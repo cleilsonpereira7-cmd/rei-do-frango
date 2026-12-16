@@ -127,7 +127,7 @@
         firebase.initializeApp(firebaseConfig);
         db = firebase.database();
       }
-     if (typeof lerAnual === 'function') lerAnual();
+     lerAnual();
       iniciarListeners();
     } else { alert('Senha incorreta!'); }
   }
@@ -494,7 +494,7 @@ function zerarMes() {
   });
  }
 var listaAnual = [];
-window.lerAnual = function() {
+function lerAnual() {
   db.ref('historicoAnual').on('value', function(snap) {
     listaAnual = [];
     snap.forEach(function(c) { var v = c.val(); v.key = c.key; listaAnual.push(v); });
@@ -716,8 +716,8 @@ function zerarAno() {
   if (confirm('Tem certeza que deseja zerar todo o Histórico Anual?')) {
     db.ref('historicoAnual').remove();
   }
-}  
-   }
+}
+ }  
 </script>
 </body>
 </html>
