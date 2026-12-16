@@ -262,11 +262,114 @@ function numBR(v) {
     alert('✅ Baixa diária concluída e somada na Remessa!');
   }
 
-  function baixarRelatorio() {
-    if (historicoAtual.length === 0) return alert('Nenhum dia fechado.');
-    var c = 'Data;Frangos;Kg;Pix;Dinheiro;Bruto;Baixa Remessa;Frete;Custos;Lucro Liquido\n';
-    historicoAtual.forEach(function(h) { c += h.data+';'+h.frangos+';'+h.kg.toFixed(3).replace('.',',')+';'+(h.pix||0).toFixed(2).replace('.',',')+';'+(h.din||0).toFixed(2).replace('.',',')+';'+h.valor.toFixed(2).replace('.',',')+';'+(h.baixaRem||0).toFixed(2).replace('.',',')+';'+(h.frete||0).toFixed(2).replace('.',',')+';'+(h.custos||0).toFixed(2).replace('.',',')+';'+(h.lucro||0).toFixed(2).replace('.',',')+'\n'; });
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], {type:'text/csv;charset=utf-8;'})); a.download = 'Fechamento_Diario_Envelopes_ReiDoFrango.csv'; a.click();
+function baixarRelatorio() {
+    if (historicoAtual.length === 0) return alert('Nenhum dia fechado ainda.');
+    var tFr = 0, tKg = 0, tPix = 0, tDin = 0, tBruto = 0, tBaixa = 0, tFrete = 0, tCustos = 0, tLucro = 0;
+    historicoAtual.forEach(function(h) {
+      var fr = Number(h.frangos || 0);
+      var kg = Number(h.kg || 0);
+      var pix = Number(h.pix || 0);
+      var din = Number(h.din || 0);
+      var br = Number(h.bruto || h.valor || (pix + din));
+      var bx = Number(h.baixaRem || 0);
+      var ft = Number(h.frete || 0);
+      var lc = h.lucro !== undefined ? Number(h.lucro) : (br - bx - ft);
+      var ct = Math.max(0, br - bx - ft - lc);
+      tFr += fr; tKg += kg; tPix += pix; tDin += din;
+      tBruto += br; tBaixa += bx; tFrete += ft; tCustos += ct; tLucro += lc;
+    });
+
+    var periodo = historicoAtual.length === 1
+      ? historicoAtual[0].data
+      : (historicoAtual[0].data + ' a ' + historicoAtual[historicoAtual.length - 1].data);
+
+    var cv = document.createElement('canvas');
+    cv.width = 720;
+    cv.height = 880 + (historicoAtual.length * 40 + 70);
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#181818';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(18, 18, cv.width - 36, cv.height - 36);
+
+    ctx.fillStyle = '#ffd700';
+    ctx.font = 'bold 36px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('👑 REI DO FRANGO', cv.width / 2, 85);
+
+    ctx.fillStyle = '#bbbbbb';
+    ctx.font = '22px sans-serif';
+    ctx.fillText('RELATÓRIO FINANCEIRO E ENVELOPES', cv.width / 2, 125);
+    ctx.fillText(periodo + ' (' + historicoAtual.length + ' dias)', cv.width / 2, 155);
+
+    ctx.strokeStyle = '#333333';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(50, 178); ctx.lineTo(cv.width - 50, 178); ctx.stroke();
+
+    var fmt = function(n) { return 'R$ ' + Number(n || 0).toFixed(2).replace('.', ','); };
+    var linhas = [
+      ['Frangos Vendidos:', tFr + ' un (' + tKg.toFixed(3).replace('.', ',') + ' kg)', '#ffffff'],
+      ['Entradas no PIX:', fmt(tPix), '#4dd0e1'],
+      ['Entradas em Dinheiro:', fmt(tDin), '#ffd700'],
+      ['Faturamento Bruto:', fmt(tBruto), '#ffffff'],
+      ['(-) Baixa da Remessa:', '- ' + fmt(tBaixa), '#ff6b6b'],
+      ['(-) Rateio de Frete:', '- ' + fmt(tFrete), '#ff6b6b'],
+      ['(-) Custos Fixos/Extras:', '- ' + fmt(tCustos), '#ff6b6b']
+    ];
+
+    var y = 230;
+    linhas.forEach(function(item) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#cccccc';
+      ctx.font = '24px sans-serif';
+      ctx.fillText(item[0], 60, y);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = item[2];
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText(item[1], cv.width - 60, y);
+      y += 52;
+    });
+
+    ctx.fillStyle = tLucro >= 0 ? '#1e3a2f' : '#3a1c1c';
+    ctx.fillRect(48, y - 5, cv.width - 96, 80);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = tLucro >= 0 ? '#2ecc71' : '#ff6b6b';
+    ctx.font = 'bold 27px sans-serif';
+    ctx.fillText('LUCRO LÍQUIDO REAL:', 68, y + 45);
+    ctx.textAlign = 'right';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillText(fmt(tLucro), cv.width - 68, y + 47);
+
+    y += 120;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffd700';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText('DETALHAMENTO POR DIA (BRUTO / LUCRO):', 60, y);
+    y += 40;
+    historicoAtual.forEach(function(h) {
+      var br = Number(h.bruto || h.valor || 0);
+      var lc = h.lucro !== undefined ? Number(h.lucro) : (br - Number(h.baixaRem || 0) - Number(h.frete || 0));
+      ctx.fillStyle = '#aaaaaa';
+      ctx.font = '20px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(h.data + ' (' + (h.frangos || 0) + ' fr | ' + Number(h.kg || 0).toFixed(2).replace('.', ',') + ' kg)', 60, y);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = lc >= 0 ? '#2ecc71' : '#ff6b6b';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText(fmt(br) + ' | Lucro: ' + fmt(lc), cv.width - 60, y);
+      y += 40;
+    });
+
+    cv.toBlob(function(blob) {
+      var nome = 'Relatorio_Envelopes_ReiDoFrango.png';
+      var file = new File([blob], nome, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: 'Relatório Envelopes Rei do Frango' }).catch(function(){});
+      } else {
+        window.open(URL.createObjectURL(blob), '_blank');
+      }
+    }, 'image/png');
   }
 </script>
 </body>
