@@ -355,41 +355,159 @@ var retHtml = rets.length > 0
 function corrigirDiaFechado(idx) {
     var d = estado.hist[idx];
     if (!d || !d._key) return;
-    var nFr = parseInt(prompt('Corrigir FRANGOS do dia ' + d.data + ':', d.frangos), 10);
-    if (isNaN(nFr) || nFr < 0) return;
-    var nKgStr = prompt('Corrigir PESO TOTAL (kg) do dia ' + d.data + ':', String(Number(d.kg || 0).toFixed(3)).replace('.', ','));
-    if (nKgStr === null) return;
-    var nKg = parseFloat(String(nKgStr).replace(',', '.'));
-    if (isNaN(nKg) || nKg < 0) return;
-    var nPixStr = prompt('Corrigir TOTAL PIX (R$) do dia ' + d.data + ':', String(Number(d.pix || 0).toFixed(2)).replace('.', ','));
-    if (nPixStr === null) return;
-    var nPix = parseFloat(String(nPixStr).replace(',', '.'));
-    if (isNaN(nPix) || nPix < 0) return;
-    var nDinStr = prompt('Corrigir TOTAL DINHEIRO (R$) do dia ' + d.data + ':', String(Number(d.din || 0).toFixed(2)).replace('.', ','));
-    if (nDinStr === null) return;
-    var nDin = parseFloat(String(nDinStr).replace(',', '.'));
-    if (isNaN(nDin) || nDin < 0) return;
+    var velho = document.getElementById('modalEditDia');
+    if (velho) velho.remove();
 
-    var nVal = nPix + nDin;
-    var difFr = nFr - Number(d.frangos || 0);
-    var difKg = nKg - Number(d.kg || 0);
-    var difPix = nPix - Number(d.pix || 0);
-    var difDin = nDin - Number(d.din || 0);
-    var difVal = nVal - Number(d.valor || 0);
+    var vendas = Array.isArray(d.listaVendas) ? d.listaVendas.map(function(x) { return Object.assign({}, x); }) : [];
+    var cDia = Number(d.custoDia !== undefined ? d.custoDia : 62);
+    var cExt = Number(d.custoExt || 0);
+    var frete = Number(d.frete || 0);
+    var baixa = Number(d.baixaRem || 0);
 
-    db.ref('historicoDias/' + d._key).update({
-      frangos: nFr, kg: nKg, pix: nPix, din: nDin, valor: nVal, bruto: nVal
-    });
-    db.ref('remessaContinua').transaction(function(r) {
-      if (!r) return r;
-      r.frangos = Math.max(0, (r.frangos || 0) + difFr);
-      r.kg = Math.max(0, (r.kg || 0) + difKg);
-      r.pix = Math.max(0, (r.pix || 0) + difPix);
-      r.din = Math.max(0, (r.din || 0) + difDin);
-      r.valor = Math.max(0, (r.valor || 0) + difVal);
-      return r;
-    });
-    alert('✅ Dia ' + d.data + ' corrigido com sucesso!');
+    var modal = document.createElement('div');
+    modal.id = 'modalEditDia';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px;';
+    document.body.appendChild(modal);
+
+    function desenharModal() {
+      var totFr = vendas.length > 0 ? vendas.length : Number(d.frangos || 0);
+      var totKg = 0, totPix = 0, totDin = 0;
+      if (vendas.length > 0) {
+        vendas.forEach(function(v) {
+          totKg += Number(v.pesoOriginal || 0);
+          if (v.forma === 'DIN') totDin += Number(v.valorCobrado || 0);
+          else totPix += Number(v.valorCobrado || 0);
+        });
+      } else {
+        totKg = Number(d.kg || 0);
+        totPix = Number(d.pix || 0);
+        totDin = Number(d.din || 0);
+      }
+      var totVal = totPix + totDin;
+      var lucro = (totPix - baixa) + (totDin - cDia - cExt - frete);
+
+      var listaHtml = vendas.length > 0
+        ? vendas.map(function(v, i) {
+            return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-bottom:1px solid #2b2b2b;font-size:12px;">' +
+              '<span>' + (v.forma === 'DIN' ? '💵' : '💠') + ' #' + (i + 1) + ' (' + (v.hora || '--:--') + ') • <b>' + Number(v.pesoOriginal || 0).toFixed(3).replace('.', ',') + ' kg</b> • <b style="color:#2ecc71;">R$ ' + Number(v.valorCobrado || 0).toFixed(2).replace('.', ',') + '</b></span>' +
+              '<span>' +
+                '<button type="button" id="edV_' + i + '" style="background:#f39c12;color:#000;border:none;border-radius:4px;padding:3px 7px;font-weight:bold;cursor:pointer;margin-right:4px;">✏️</button>' +
+                '<button type="button" id="delV_' + i + '" style="background:#dc3545;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-weight:bold;cursor:pointer;">🗑️</button>' +
+              '</span>' +
+            '</div>';
+          }).join('')
+        : '<div style="padding:10px;color:#aaa;font-size:11.5px;text-align:center;">Dia fechado antes do histórico detalhado (' + totFr + ' fr | ' + totKg.toFixed(3).replace('.', ',') + ' kg).<br>Use <b>+ Adicionar Venda</b> para reconstruir ou ajuste os gastos abaixo.</div>';
+
+      modal.innerHTML = '<div style="background:#1c1c1c;border:2px solid #ffd700;border-radius:12px;width:100%;max-width:440px;max-height:90vh;overflow-y:auto;padding:15px;color:#fff;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:8px;margin-bottom:10px;">' +
+          '<b style="color:#ffd700;font-size:15px;">✏️ EDITAR DIA ' + d.data + '</b>' +
+          '<button type="button" id="fecharModDia" style="background:#333;color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-weight:bold;cursor:pointer;">✕</button>' +
+        '</div>' +
+        '<div style="background:#121212;padding:8px;border-radius:8px;border:1px solid #333;margin-bottom:8px;font-size:12px;text-align:center;">' +
+          '<b>' + totFr + ' frangos</b> • <b>' + totKg.toFixed(3).replace('.', ',') + ' kg</b> • PIX: <b style="color:#4dd0e1;">R$ ' + totPix.toFixed(2).replace('.', ',') + '</b> • DIN: <b style="color:#ffd700;">R$ ' + totDin.toFixed(2).replace('.', ',') + '</b><br>' +
+          'Bruto: <b style="color:#fff;">R$ ' + totVal.toFixed(2).replace('.', ',') + '</b> • Lucro Líq.: <b style="color:' + (lucro >= 0 ? '#2ecc71' : '#ff6b6b') + ';">R$ ' + lucro.toFixed(2).replace('.', ',') + '</b>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">' +
+          '<span style="font-size:11px;color:#ffd700;font-weight:bold;">📋 VENDAS DO DIA:</span>' +
+          '<button type="button" id="addVMod" style="background:#28a745;color:#fff;border:none;border-radius:5px;padding:4px 8px;font-size:11px;font-weight:bold;cursor:pointer;">+ Adicionar Venda</button>' +
+        '</div>' +
+        '<div style="max-height:170px;overflow-y:auto;background:#141414;border:1px solid #2e2e2e;border-radius:8px;margin-bottom:10px;">' + listaHtml + '</div>' +
+        '<div style="background:#151515;border:1px solid #333;border-radius:8px;padding:8px;margin-bottom:10px;font-size:11.5px;">' +
+          '<div style="color:#ffd700;font-weight:bold;margin-bottom:6px;">💸 GASTOS E CUSTOS DESTE DIA (R$):</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">' +
+            '<div><label style="color:#aaa;font-size:10px;">Custo Fixo:</label><input id="inCDia" type="text" value="' + cDia.toFixed(2).replace('.', ',') + '" style="width:100%;padding:5px;border-radius:5px;border:none;text-align:center;font-weight:bold;"></div>' +
+            '<div><label style="color:#aaa;font-size:10px;">Gastos Extras:</label><input id="inCExt" type="text" value="' + cExt.toFixed(2).replace('.', ',') + '" style="width:100%;padding:5px;border-radius:5px;border:none;text-align:center;font-weight:bold;"></div>' +
+            '<div><label style="color:#aaa;font-size:10px;">Frete Dia:</label><input id="inFrete" type="text" value="' + frete.toFixed(2).replace('.', ',') + '" style="width:100%;padding:5px;border-radius:5px;border:none;text-align:center;font-weight:bold;"></div>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" id="salvarModDia" style="width:100%;padding:11px;background:#007bff;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:13px;cursor:pointer;">💾 SALVAR ALTERAÇÕES DO DIA</button>' +
+      '</div>';
+     document.getElementById('fecharModDia').onclick = function() { modal.remove(); };
+      document.getElementById('inCDia').oninput = function() { cDia = parseFloat(this.value.replace(',', '.')) || 0; };
+      document.getElementById('inCExt').oninput = function() { cExt = parseFloat(this.value.replace(',', '.')) || 0; };
+      document.getElementById('inFrete').oninput = function() { frete = parseFloat(this.value.replace(',', '.')) || 0; };
+
+      vendas.forEach(function(v, i) {
+        document.getElementById('edV_' + i).onclick = function() {
+          var nP = prompt('Novo peso (kg):', String(Number(v.pesoOriginal || 0).toFixed(3)).replace('.', ','));
+          if (nP === null) return;
+          var pNum = parseFloat(nP.replace(',', '.'));
+          if (isNaN(pNum) || pNum <= 0) return;
+          var nV = prompt('Novo valor (R$):', String(Number(v.valorCobrado || 0).toFixed(2)).replace('.', ','));
+          if (nV === null) return;
+          var vNum = parseFloat(nV.replace(',', '.'));
+          if (isNaN(vNum) || vNum <= 0) return;
+          var forma = confirm('OK = 💠 PIX | Cancelar = 💵 DINHEIRO') ? 'PIX' : 'DIN';
+          vendas[i].pesoOriginal = pNum;
+          vendas[i].valorCobrado = vNum;
+          vendas[i].forma = forma;
+          desenharModal();
+        };
+        document.getElementById('delV_' + i).onclick = function() {
+          if (confirm('Apagar esta venda de R$ ' + Number(v.valorCobrado || 0).toFixed(2).replace('.', ',') + '?')) {
+            vendas.splice(i, 1);
+            desenharModal();
+          }
+        };
+      });
+
+      document.getElementById('addVMod').onclick = function() {
+        var nP = prompt('Peso do frango (kg):', '2,800');
+        if (nP === null) return;
+        var pNum = parseFloat(nP.replace(',', '.'));
+        if (isNaN(pNum) || pNum <= 0) return;
+        var nV = prompt('Valor cobrado (R$):', '39,00');
+        if (nV === null) return;
+        var vNum = parseFloat(nV.replace(',', '.'));
+        if (isNaN(vNum) || vNum <= 0) return;
+        var forma = confirm('OK = 💠 PIX | Cancelar = 💵 DINHEIRO') ? 'PIX' : 'DIN';
+        vendas.push({ hora: 'Ajuste', pesoOriginal: pNum, valorCobrado: vNum, forma: forma });
+        desenharModal();
+      };
+
+      document.getElementById('salvarModDia').onclick = function() {
+        var finalFr = vendas.length > 0 ? vendas.length : Number(d.frangos || 0);
+        var finalKg = 0, finalPix = 0, finalDin = 0;
+        if (vendas.length > 0) {
+          vendas.forEach(function(v) {
+            finalKg += Number(v.pesoOriginal || 0);
+            if (v.forma === 'DIN') finalDin += Number(v.valorCobrado || 0);
+            else finalPix += Number(v.valorCobrado || 0);
+          });
+        } else {
+          finalKg = Number(d.kg || 0);
+          finalPix = Number(d.pix || 0);
+          finalDin = Number(d.din || 0);
+        }
+        var finalVal = finalPix + finalDin;
+        var finalLucro = (finalPix - baixa) + (finalDin - cDia - cExt - frete);
+
+        var difFr = finalFr - Number(d.frangos || 0);
+        var difKg = finalKg - Number(d.kg || 0);
+        var difPix = finalPix - Number(d.pix || 0);
+        var difDin = finalDin - Number(d.din || 0);
+        var difVal = finalVal - Number(d.valor || 0);
+
+        db.ref('historicoDias/' + d._key).update({
+          frangos: finalFr, kg: finalKg, pix: finalPix, din: finalDin,
+          valor: finalVal, bruto: finalVal, custoDia: cDia, custoExt: cExt,
+          frete: frete, lucro: finalLucro, listaVendas: vendas
+        });
+        db.ref('remessaContinua').transaction(function(r) {
+          if (!r) return r;
+          r.frangos = Math.max(0, (r.frangos || 0) + difFr);
+          r.kg = Math.max(0, (r.kg || 0) + difKg);
+          r.pix = Math.max(0, (r.pix || 0) + difPix);
+          r.din = Math.max(0, (r.din || 0) + difDin);
+          r.valor = Math.max(0, (r.valor || 0) + difVal);
+          return r;
+        });
+        modal.remove();
+        alert('✅ Dia ' + d.data + ' atualizado com sucesso!');
+      };
+    }
+
+    desenharModal();
   }
   function delVenda(key) {
     var v = estado.vendas.find(function(x) { return x._key === key; });
@@ -416,7 +534,7 @@ function corrigirDiaFechado(idx) {
     if (x.forma === 'DIN') dn += Number(x.valorCobrado) || 0;
     else px += Number(x.valorCobrado) || 0;
   });
-  db.ref('historicoDias').push({ data: hojeStr(), frangos: vd.length, kg: k, valor: v, pix: px, din: dn });
+  db.ref('historicoDias').push({ data: hojeStr(), frangos: vd.length, kg: k, valor: v, bruto: v, pix: px, din: dn, listaVendas: vd });
   db.ref('remessaContinua').transaction(function(r) {
     r = r || {};
     return {
