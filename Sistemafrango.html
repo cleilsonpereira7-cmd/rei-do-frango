@@ -350,7 +350,8 @@ function abrirCorrigir() {
       var valStr = 'R$ ' + Number(v.valorCobrado).toFixed(2).replace('.',',');
       html += '<div style="display:flex; justify-content:space-between; align-items:center; background:#2b2b2b; padding:6px 8px; border-radius:6px; border:1px solid #444; gap:6px;">' +
               '<span style="font-size:12px; color:#fff; flex:1;"><b>' + v.hora + '</b> • ' + valStr + ' <span style="color:#ffd700;">(' + v.forma + ')</span></span>' +
-              '<button type="button" onclick="editarVendaItem(\'' + k + '\')" style="background:#e67e22; color:#fff; border:none; border-radius:5px; padding:4px 7px; font-size:12px; cursor:pointer;">✏️</button>' +
+              '<button type="button" onclick="reimprimirVendaItem(\'' + k + '\')" style="background:#2980b9; color:#fff; border:none; border-radius:4px; padding:4px 7px; font-weight:bold; cursor:pointer; margin-right:4px;" title="Reimprimir etiqueta">🖨️</button>' +
+       '<button type="button" onclick="editarVendaItem(\'' + k + '\')" style="background:#e67e22; color:#fff; border:none; border-radius:5px; padding:4px 7px; font-size:12px; cursor:pointer;">✏️</button>' +
               '<button type="button" onclick="apagarVendaItem(\'' + k + '\')" style="background:#c0392b; color:#fff; border:none; border-radius:5px; padding:4px 7px; font-size:12px; cursor:pointer;">🗑️</button>' +
               '</div>';
     }
@@ -358,6 +359,20 @@ function abrirCorrigir() {
   });
 }
 function fecharCorrigir() { document.getElementById('modalCorrigir').style.display = 'none'; }
+ function reimprimirVendaItem(k) {
+  var v = mapaVendasCorrigir[k];
+  if (!v) return;
+  fecharCorrigir();
+  var kgStr = Number(v.pesoOriginal || 0).toFixed(3).replace('.', ',') + ' kg';
+  var totStr = 'R$ ' + Number(v.valorCobrado || 0).toFixed(2).replace('.', ',');
+  document.getElementById('mostraPeso').innerText = kgStr;
+  document.getElementById('mostraTotal').innerText = totStr;
+  dispararImpressora();
+  setTimeout(function() {
+    document.getElementById('mostraPeso').innerText = '0,000 kg';
+    document.getElementById('mostraTotal').innerText = 'R$ 0,00';
+  }, 1200);
+}
 var keyEditando = null;
 function editarVendaItem(k) {
   var v = mapaVendasCorrigir[k];
