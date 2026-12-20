@@ -172,13 +172,17 @@ function numBR(v) {
     var cDia = numBR(document.getElementById('custoDiario').value);
     var cExt = numBR(document.getElementById('custoExtra').value);
 
-    var compKg = numBR(compraAtual.kg);
-    var freteDia = (compKg > 0 && vFreteTot > 0) ? (vFreteTot / compKg) * kg : 0;
+          var compKg = numBR(compraAtual.kg);
+      var freteKg = (compKg > 0 && vFreteTot > 0) ? (vFreteTot / compKg) : 0;
+      var freteDia = freteKg * kg;
+      var cKgReal = cKg + freteKg;
 
-    var baixaRem = kg * cKg;
-    var lPix = pix - baixaRem;
-    var lDin = din - cDia - cExt - freteDia;
-    var lTot = lPix + lDin;
+      var baixaRem = kg * cKgReal;
+      var sobraPosRem = bruto - baixaRem;
+      var lPix = sobraPosRem;
+      var lDin = sobraPosRem - cDia - cExt;
+      var lTot = lDin;
+
 
     document.getElementById('qtdDia').innerText = vendasAtuais.length;
     document.getElementById('kgDia').innerText = kg.toFixed(3).replace('.', ',') + ' kg';
@@ -259,12 +263,30 @@ function numBR(v) {
     var vFreteTot = numBR(document.getElementById('freteRem').value);
     var cDia = numBR(document.getElementById('custoDiario').value);
     var cExt = numBR(document.getElementById('custoExtra').value);
-    var compKg = numBR(compraAtual.kg);
-    var freteDia = (compKg > 0 && vFreteTot > 0) ? (vFreteTot / compKg) * kg : 0;
-    var baixaRem = kg * cKg;
-    var lucro = (pix - baixaRem) + (din - cDia - cExt - freteDia);
+        var compKg = numBR(compraAtual.kg);
+    var freteKg = (compKg > 0 && vFreteTot > 0) ? (vFreteTot / compKg) : 0;
+    var freteDia = freteKg * kg;
+    var cKgReal = cKg + freteKg;
 
-    db.ref('historicoDias').push({ data: hojeStr(), frangos: vendasAtuais.length, kg: kg, valor: bruto, bruto: bruto, pix: pix, din: din, baixaRem: baixaRem, frete: freteDia, lucro: lucro });
+    var sugRem = kg * cKgReal;
+    var sugCustos = cDia + cExt;
+    var sugLucro = bruto - sugRem - sugCustos;
+
+    var edRem = prompt('1º ENVELOPE — Pagamento Remessa + Frete (R$):', sugRem.toFixed(2).replace('.', ','));
+    if (edRem === null) return;
+    var baixaRem = numBR(edRem);
+
+    var edCus = prompt('2º ENVELOPE — Custos Fixos + Extras (R$):', sugCustos.toFixed(2).replace('.', ','));
+    if (edCus === null) return;
+    var custosFinal = numBR(edCus);
+
+    var sugLucroAtual = bruto - baixaRem - custosFinal;
+    var edLuc = prompt('3º ENVELOPE — Lucro Líquido Real (R$):', sugLucroAtual.toFixed(2).replace('.', ','));
+    if (edLuc === null) return;
+    var lucro = numBR(edLuc);
+
+    db.ref('historicoDias').push({ data: hojeStr(), frangos: vendasAtuais.length, kg: kg, valor: bruto, bruto: bruto, pix: pix, din: din, baixaRem: baixaRem, custoDia: custosFinal, custoExt: 0, frete: freteDia, lucro: lucro, listaVendas: vendasAtuais });
+
     db.ref('remessaContinua').transaction(function(r) {
       r = r || {};
       return {
