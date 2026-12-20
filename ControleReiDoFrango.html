@@ -144,7 +144,7 @@
     db.ref('remessaContinua').on('value', function(s) { estado.remessa = s.val() || {}; render(); });
     db.ref('historicoDias').on('value', function(s) {
       var arr = [];
-      s.forEach(function(c) { arr.push(c.val()); });
+      s.forEach(function(c) { var d = c.val(); d._key = c.key; arr.push(d); });
       estado.hist = arr; render();
     });
     db.ref('compraRemessa').on('value', function(s) {
@@ -270,7 +270,27 @@
     return c;
   });
 };
-   
+  var boxDiasMes = document.getElementById('listaDiasMesAtual');
+    var elResMes = document.getElementById('resMes');
+    if (!boxDiasMes && elResMes && elResMes.parentNode) {
+      boxDiasMes = document.createElement('div');
+      boxDiasMes.id = 'listaDiasMesAtual';
+      elResMes.parentNode.insertBefore(boxDiasMes, elResMes.nextSibling);
+    }
+    if (boxDiasMes) {
+      if (hist.length > 0) {
+        boxDiasMes.innerHTML = '<div style="margin:8px 0 4px 0;max-height:110px;overflow-y:auto;text-align:left;">' +
+          hist.map(function(h, idx) {
+            return '<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-bottom:3px;background:#222;border-radius:6px;font-size:11px;">' +
+              '<span>📅 <b>' + h.data + '</b> <small style="color:#aaa;">(' + h.frangos + ' fr | ' + Number(h.kg || 0).toFixed(2).replace('.', ',') + ' kg)</small></span>' +
+              '<span><b style="color:#2ecc71;margin-right:6px;">R$ ' + Number(h.valor || 0).toFixed(2).replace('.', ',') + '</b>' +
+              '<button type="button" onclick="corrigirDiaFechado(' + idx + ')" style="background:#333;color:#ffd700;border:1px solid #555;border-radius:4px;padding:2px 6px;font-size:10px;cursor:pointer;">✏️</button></span>' +
+            '</div>';
+          }).join('') + '</div>';
+      } else {
+        boxDiasMes.innerHTML = '';
+      }
+    } 
     var km = 0, vm = 0, fm = 0;
     hist.forEach(function(h) { km += h.kg; vm += h.valor; fm += h.frangos; });
     document.getElementById('kgMes').innerText = km.toFixed(3).replace('.',',') + ' kg';
@@ -326,7 +346,45 @@
     }
   }
   }
+function corrigirDiaFechado(idx) {
+    var d = estado.hist[idx];
+    if (!d || !d._key) return;
+    var nFr = parseInt(prompt('Corrigir FRANGOS do dia ' + d.data + ':', d.frangos), 10);
+    if (isNaN(nFr) || nFr < 0) return;
+    var nKgStr = prompt('Corrigir PESO TOTAL (kg) do dia ' + d.data + ':', String(Number(d.kg || 0).toFixed(3)).replace('.', ','));
+    if (nKgStr === null) return;
+    var nKg = parseFloat(String(nKgStr).replace(',', '.'));
+    if (isNaN(nKg) || nKg < 0) return;
+    var nPixStr = prompt('Corrigir TOTAL PIX (R$) do dia ' + d.data + ':', String(Number(d.pix || 0).toFixed(2)).replace('.', ','));
+    if (nPixStr === null) return;
+    var nPix = parseFloat(String(nPixStr).replace(',', '.'));
+    if (isNaN(nPix) || nPix < 0) return;
+    var nDinStr = prompt('Corrigir TOTAL DINHEIRO (R$) do dia ' + d.data + ':', String(Number(d.din || 0).toFixed(2)).replace('.', ','));
+    if (nDinStr === null) return;
+    var nDin = parseFloat(String(nDinStr).replace(',', '.'));
+    if (isNaN(nDin) || nDin < 0) return;
 
+    var nVal = nPix + nDin;
+    var difFr = nFr - Number(d.frangos || 0);
+    var difKg = nKg - Number(d.kg || 0);
+    var difPix = nPix - Number(d.pix || 0);
+    var difDin = nDin - Number(d.din || 0);
+    var difVal = nVal - Number(d.valor || 0);
+
+    db.ref('historicoDias/' + d._key).update({
+      frangos: nFr, kg: nKg, pix: nPix, din: nDin, valor: nVal, bruto: nVal
+    });
+    db.ref('remessaContinua').transaction(function(r) {
+      if (!r) return r;
+      r.frangos = Math.max(0, (r.frangos || 0) + difFr);
+      r.kg = Math.max(0, (r.kg || 0) + difKg);
+      r.pix = Math.max(0, (r.pix || 0) + difPix);
+      r.din = Math.max(0, (r.din || 0) + difDin);
+      r.valor = Math.max(0, (r.valor || 0) + difVal);
+      return r;
+    });
+    alert('✅ Dia ' + d.data + ' corrigido com sucesso!');
+  }
   function delVenda(key) {
     var v = estado.vendas.find(function(x) { return x._key === key; });
     if (!v) return;
