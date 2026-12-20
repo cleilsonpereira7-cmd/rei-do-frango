@@ -196,14 +196,16 @@ rets.forEach(function(r) { retKg += r.kg; });
   restFr -= pFr;
   restKg -= pKg;
    document.getElementById('restRem').innerText = (cFrangos > 0 ? restFr + ' fr' : '-') + ' | ' + (cKg > 0 ? restKg.toFixed(3).replace('.',',') + ' kg' : '-');
-    document.getElementById('fatRem').innerText = 'R$ ' + vVal.toFixed(2).replace('.',',');
+        document.getElementById('fatRem').innerText = 'R$ ' + vVal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
    var cVal = parseFloat(String(comp.custo || '').replace(/\./g, '').replace(',', '.')) || 0;
   var elCusto = document.getElementById('compCusto');
   if (elCusto && document.activeElement !== elCusto) elCusto.value = comp.custo || '';
   var lucro = vVal - cVal;
   var elLucro = document.getElementById('lucroRem');
   if (elLucro) {
-    elLucro.innerText = (lucro < 0 ? '- R$ ' : 'R$ ') + Math.abs(lucro).toFixed(2).replace('.', ',');
+          elLucro.innerText = (lucro < 0 ? '- R$ ' : 'R$ ') + Math.abs(lucro).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
     elLucro.style.color = cVal === 0 ? '#ffd700' : (lucro >= 0 ? '#2ecc71' : '#ff6b6b');
   }
 
@@ -300,7 +302,8 @@ var retHtml = rets.length > 0
     var km = 0, vm = 0, fm = 0;
     hist.forEach(function(h) { km += h.kg; vm += h.valor; fm += h.frangos; });
     document.getElementById('kgMes').innerText = km.toFixed(3).replace('.',',') + ' kg';
-    document.getElementById('resMes').innerText = fm + ' frangos | ' + hist.length + ' dias | R$ ' + vm.toFixed(2).replace('.',',');
+        document.getElementById('resMes').innerText = fm + ' frangos | ' + hist.length + ' dias | R$ ' + vm.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
    var todosDias = hist.slice();
   (listaAnual || []).forEach(function(m) {
     if (m.listaDias) todosDias = todosDias.concat(m.listaDias);
