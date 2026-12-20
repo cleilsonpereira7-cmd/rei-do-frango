@@ -73,15 +73,7 @@
       <div class="balanco-box" id="boxBalanco">Informe acima os frangos e kg comprados na carga.</div>
       <button class="btn" style="background:#dc3545" onclick="zerarRem()">🏁 FIM DA REMESSA (INICIAR NOVA CARGA)</button>
     </div>
-    <div class="box-ret">
-      <div style="font-size:11.5px;font-weight:bold;color:#d291ff;text-align:center;margin-bottom:6px;">🍗 REGISTRAR RETIRADA (ABATE DO ESTOQUE DA REMESSA)</div>
-      <div class="linha-ret">
-        <input type="text" id="pesoRet" inputmode="decimal" placeholder="Peso kg">
-        <button class="btn-ret" style="background:#8e44ad" onclick="addRetirada('Meu Consumo')">🏠 MEU CONSUMO</button>
-        <button class="btn-ret" style="background:#2980b9" onclick="addRetirada('Funcionária')">👩 FUNCIONÁRIA</button>
-      </div>
-      <div class="lista-ret" id="listaRet">Nenhuma retirada registrada nesta remessa.</div>
-    </div>
+    
     <div class="dest" style="margin-bottom:0;flex:1;display:flex;flex-direction:column;justify-content:center;">
       <div style="font-size:11px;color:#aaa;margin-bottom:2px;">ACUMULADO DIÁRIO / MENSAL</div>
       <div class="num" style="font-size:20px" id="kgMes">0,000 kg</div>
@@ -190,15 +182,9 @@
     document.getElementById('kgDia').innerText = kd.toFixed(3).replace('.',',') + ' kg';
     document.getElementById('resDia').innerText = vd.length + ' frangos | R$ ' + vdTot.toFixed(2).replace('.',',');
 
-    var retKg = 0, boxR = document.getElementById('listaRet'); boxR.textContent = '';
-    rets.forEach(function(r) {
-      retKg += r.kg;
-      var el = document.createElement('div'); el.className = 'item';
-      el.innerHTML = '<span>'+(r.tipo==='Meu Consumo'?'🏠 ':'👩 ')+r.tipo+' ('+r.data+')</span><span>'+r.kg.toFixed(3).replace('.',',')+' kg</span><button class="btn-x" onclick="delRetirada(\''+r._key+'\')">X</button>';
-      boxR.appendChild(el);
-    });
-    if (rets.length === 0) boxR.textContent = 'Nenhuma retirada registrada nesta remessa.';
-
+    var retKg = 0;
+rets.forEach(function(r) { retKg += r.kg; });
+    
     var vFrangos = p.frangos || 0, vKg = p.kg || 0, vVal = p.valor || 0;
     var totSaidaFr = vFrangos + rets.length, totSaidaKg = vKg + retKg;
     var cFrangos = parseInt(comp.frangos) || 0, cKg = parseFloat((comp.kg || '').replace(',','.')) || 0;
@@ -248,15 +234,35 @@
         '<div style="width:100%;height:7px;background:#2b2b2b;border-radius:4px;overflow:hidden;">' +
           '<div style="width:' + pct + '%;height:100%;background:' + corBar + ';transition:width 0.3s;"></div>' +
         '</div>' + alertaEst + '</div>';
-     elPro.innerHTML += '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #2b2b2b;display:flex;justify-content:space-between;align-items:center;font-size:11px;">' +
-        '<span style="color:#ff8a80;">' + (pFr > 0 || pKg > 0 ? '⚠️ Perdas: ' + pFr + ' fr (' + pKg.toFixed(2).replace('.', ',') + ' kg)' : '✅ Sem perdas na carga') + '</span>' +
-        '<button type="button" onclick="registrarPerda()" style="background:#3a1c1c;color:#ff8a80;border:1px solid #662d2d;border-radius:5px;padding:3px 8px;font-size:10px;font-weight:bold;cursor:pointer;">+ Registrar Perda</button>' +
-      '</div>';
+var retHtml = rets.length > 0
+        ? '<div style="margin-top:4px;font-size:10.5px;color:#d291ff;text-align:left;">' +
+          rets.map(function(r) {
+            return '<div style="display:flex;justify-content:space-between;padding:2px 0;"><span>' + (r.tipo === 'Meu Consumo' ? '🏠 ' : '👩 ') + r.tipo + ': ' + r.kg.toFixed(3).replace('.', ',') + ' kg</span><span onclick="delRetirada(\'' + r._key + '\')" style="color:#ff6b6b;cursor:pointer;font-weight:bold;">✕</span></div>';
+          }).join('') + '</div>'
+        : '';
+
+      elPro.innerHTML += '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #2b2b2b;display:flex;justify-content:space-between;align-items:center;font-size:11px;gap:4px;">' +
+        '<span style="color:#ff8a80;">' + (pFr > 0 || pKg > 0 ? '⚠️ Perdas: ' + pFr + ' fr (' + pKg.toFixed(2).replace('.', ',') + ' kg)' : '✅ Sem perdas') + '</span>' +
+        '<div style="display:flex;gap:4px;">' +
+          '<button type="button" onclick="registrarRetiradaRapida()" style="background:#2d1c3a;color:#d291ff;border:1px solid #593375;border-radius:5px;padding:3px 7px;font-size:10px;font-weight:bold;cursor:pointer;">+ Retirada</button>' +
+          '<button type="button" onclick="registrarPerda()" style="background:#3a1c1c;color:#ff8a80;border:1px solid #662d2d;border-radius:5px;padding:3px 7px;font-size:10px;font-weight:bold;cursor:pointer;">+ Perda</button>' +
+        '</div>' +
+      '</div>' + retHtml;
     } else {
       elPro.innerHTML = '';
     }
-   }
-   window.registrarPerda = function() {
+  }
+
+  window.registrarRetiradaRapida = function() {
+    var who = confirm('Clique em OK para 🏠 MEU CONSUMO\nou em Cancelar para 👩 FUNCIONÁRIA') ? 'Meu Consumo' : 'Funcionária';
+    var qKgStr = prompt('Peso da retirada (' + who + ') em KG? (Ex: 2,850):', '');
+    if (qKgStr === null) return;
+    var kg = parseFloat(String(qKgStr).replace(',', '.')) || 0;
+    if (kg <= 0) return;
+    db.ref('retiradasRemessa').push({ data: hojeStr(), tipo: who, kg: kg });
+  };
+
+  window.registrarPerda = function() {
   var qFr = parseInt(prompt('Quantos frangos morreram/perderam? (Digite 0 se for só perda de peso):', '1'), 10);
   if (isNaN(qFr) || qFr < 0) return;
   var qKgStr = prompt('Qual o peso perdido em KG? (Ex: 2,850):', '0');
