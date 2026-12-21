@@ -43,7 +43,8 @@
 </style>
 </head>
 <body>
-<div class="login" id="telaLogin"><div class="box-l"><h2>🔒 CONTROLE REI DO FRANGO</h2><input type="password" id="senha" inputmode="numeric" placeholder="Senha" autofocus onkeydown="if(event.key==='Enter') entrar()"><button onclick="entrar()">ENTRAR</button></div></div>
+  <div class="login" id="telaLogin"><div class="box-l"><h2>🔒 CONTROLE REI DO FRANGO</h2><input type="password" id="senha" inputmode="numeric" placeholder="Senha" autofocus oninput="entrar()" onkeydown="if(event.key==='Enter') entrar()"><button onclick="entrar()">ENTRAR</button></div></div>
+
 <div class="topo">
   <h1>👑 CONTROLE DE VENDAS E RENDIMENTO</h1>
   <button class="btn-voltar" onclick="window.location.href='Sistemafrango.html'">⬅️ VOLTAR AO CAIXA</button>
@@ -121,8 +122,10 @@
       }
      lerAnual();
       iniciarListeners();
-    } else { alert('Senha incorreta!'); }
-  }
+          } else if (document.getElementById('senha').value.length >= 6) {
+        document.getElementById('senha').value = '';
+      }
+
   function hojeStr() {
     var d = new Date();
     return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
