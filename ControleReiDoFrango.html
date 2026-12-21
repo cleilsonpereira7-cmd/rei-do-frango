@@ -189,7 +189,15 @@
     var retKg = 0;
 rets.forEach(function(r) { retKg += r.kg; });
     
-    var vFrangos = p.frangos || 0, vKg = p.kg || 0, vVal = p.valor || 0;
+        var vFrangos = vd.length, vKg = kd, vVal = vdTot;
+    hist.forEach(function(h) {
+      if (!p.inicioRem || h.key >= p.inicioRem) {
+        vFrangos += (h.frangos || 0);
+        vKg += (h.kg || 0);
+        vVal += (h.valor || 0);
+      }
+    });
+
     var totSaidaFr = vFrangos + rets.length, totSaidaKg = vKg + retKg;
     var cFrangos = parseInt(comp.frangos) || 0, cKg = parseFloat((comp.kg || '').replace(',','.')) || 0;
     var restFr = cFrangos - totSaidaFr, restKg = cKg - totSaidaKg;
