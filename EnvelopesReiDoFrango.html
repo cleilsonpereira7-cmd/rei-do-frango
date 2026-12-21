@@ -58,8 +58,10 @@
       <div class="lin"><span>Entradas Dinheiro Hoje:</span><b id="dinHoje" style="color:#ffd700">R$ 0,00</b></div>
       <div class="lin"><span>(-) Custos Diários Fixos (R$):</span><input type="text" id="custoDiario" inputmode="decimal" value="62,00" oninput="salvarConfig()"></div>
       <div class="lin"><span>(-) Custos Extras Hoje (R$):</span><input type="text" id="custoExtra" inputmode="decimal" placeholder="0,00" oninput="salvarConfig()"></div>
-      <div class="lin"><span>Frete Total da Carga (R$):</span><input type="text" id="freteRem" inputmode="decimal" placeholder="Ex: 265,00" oninput="salvarConfig()"></div>
-      <div class="lin" style="font-size:12px;color:#bbb;"><span>(-) Rateio Frete Hoje (<span id="kgFreteRef">0,000</span> kg):</span><b id="freteHojeVal" style="color:#ff6b6b">R$ 0,00</b></div>
+      <div class="lin" style="display:none">
+<span>Frete Total da Carga (R$):</span><input type="text" id="freteRem" inputmode="decimal" placeholder="Ex: 265,00" oninput="salvarConfig()"></div>
+            <div class="lin" style="display:none"><span>(-) Rateio Frete Hoje (<span id="kgFreteRef">0,000</span> kg):</span><b id="freteHojeVal" style="color:#ff6b6b">R$ 0,00</b></div>
+
       <div class="sal"><span>Saldo / Lucro em Dinheiro:</span><b id="lucDin" style="color:#28a745">R$ 0,00</b></div>
     </div>
   </div>
