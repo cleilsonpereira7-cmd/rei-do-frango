@@ -32,7 +32,8 @@
 </style>
 </head>
 <body>
-<div class="login" id="telaLogin"><div class="box-l"><h2>🔒 ENVELOPES DO DIA</h2><input type="password" id="senha" inputmode="numeric" placeholder="Senha" autofocus onkeydown="if(event.key==='Enter') entrar()"><button onclick="entrar()">ENTRAR</button></div></div>
+  <div class="login" id="telaLogin"><div class="box-l"><h2>🔒 ENVELOPES DO DIA</h2><input type="password" id="senha" inputmode="numeric" placeholder="Senha" autofocus oninput="entrar()" onkeydown="if(event.key==='Enter') entrar()"><button onclick="entrar()">ENTRAR</button></div></div>
+
 <div class="topo">
   <h1 id="titDia">✉️ ENVELOPES E FECHAMENTO DIÁRIO</h1>
   <button class="btn-voltar" onclick="window.location.href='Sistemafrango.html'">⬅️ VOLTAR AO CAIXA</button>
@@ -102,7 +103,10 @@ var vendasAtuais = [];
         db = firebase.database();
       }
       iniciarListeners();
-    } else { alert('Senha incorreta!'); }
+          } else if (document.getElementById('senha').value.length >= 6) {
+        document.getElementById('senha').value = '';
+      }
+
   }
 
   function hojeStr() {
