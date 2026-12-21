@@ -223,11 +223,13 @@ function numBR(v) {
       } else {
         var difRem = pixRemTot - metaMeiRem;
         var stRem = difRem >= 0
-          ? '<span style="color:#2ecc71;">✅ Remessa OK (+R$ ' + difRem.toFixed(2).replace('.', ',') + ' acima do mín. 20%)</span>'
-          : '<span style="color:#ffd700;">⚠️ Remessa: Faltam R$ ' + Math.abs(difRem).toFixed(2).replace('.', ',') + ' no PIX p/ meta MEI</span>';
+                    ? '<span style="color:#2ecc71">✅ Remessa OK (+R$ ' + difRem.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' acima do mín. 20%)</span>'
+          : '<span style="color:#ffd700;">⚠️ Remessa: Faltam R$ ' + Math.abs(difRem).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' no PIX p/ meta MEI</span>';
         var difMes = pixMesTot - metaMeiMes;
         var stMes = difMes >= 0
-          ? '<span style="color:#2ecc71;">✅ Mês OK (PIX: R$ ' + pixMesTot.toFixed(2).replace('.', ',') + ')</span>'
+          ? '<span style="color:#2ecc71">✅ Mês OK (PIX: R$ ' + pixMesTot.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ')</span>'
+          : '<span style="color:#ff8a80;">⚠️ Mês: Faltam R$ ' + Math.abs(difMes).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' no PIX (20% MEI)</span>';
+
           : '<span style="color:#ff8a80;">⚠️ Mês: Faltam R$ ' + Math.abs(difMes).toFixed(2).replace('.', ',') + ' no PIX (20% MEI)</span>';
         elMei.innerHTML = '<b>🏛️ TERMÔMETRO FISCAL MEI (REGRA 80%):</b><br>• ' + stRem + '<br>• ' + stMes;
        var anoAtual = new Date().getFullYear();
