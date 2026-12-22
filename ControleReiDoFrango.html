@@ -565,7 +565,9 @@ function corrigirDiaFechado(idx) {
 
   function zerarRem() {
     if (confirm('Zerar vendidos, retiradas e a carga comprada?')) {
-      db.ref('remessaContinua').remove();
+              var ultKey = (estado.hist && estado.hist.length > 0) ? (estado.hist[estado.hist.length - 1].key + '~') : '~';
+        db.ref('remessaContinua').set({ inicioRem: ultKey, frangos: 0, kg: 0, valor: 0, pix: 0, din: 0 });
+
       db.ref('compraRemessa').remove();
       db.ref('retiradasRemessa').remove();
     }
