@@ -431,8 +431,10 @@ function corrigirDiaFechado(idx) {
           '<div style="color:#ffd700;font-weight:bold;margin-bottom:6px;">💸 GASTOS E CUSTOS DESTE DIA (R$):</div>' +
           '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">' +
             '<div><label style="color:#aaa;font-size:10px;">Custo Fixo:</label><input id="inCDia" type="text" value="' + cDia.toFixed(2).replace('.', ',') + '" style="width:100%;padding:5px;border-radius:5px;border:none;text-align:center;font-weight:bold;"></div>' +
-            '<div><label style="color:#aaa;font-size:10px;">Gastos Extras:</label><input id="inCExt" type="text" value="' + cExt.toFixed(2).replace('.', ',') + '" style="width:100%;padding:5px;border-radius:5px;border:none;text-align:center;font-weight:bold;"></div>' +
-            '<div><label style="color:#aaa;font-size:10px;">Frete Dia:</label><input id="inFrete" type="text" value="' + frete.toFixed(2).replace('.', ',') + '" style="width:100%;padding:5px;border-radius:5px;border:none;text-align:center;font-weight:bold;"></div>' +
+                      '<div><label style="color:#aaa;font-size:10px;">Gastos Extras:</label><input id="inCExt" type="text" value="' + cExt.toFixed(2).replace('.', ',') + '" style="width:100%;padding:5px;border-radius:5px;border:none;text-align:center;font-weight:bold;"></div>' +
+          '<div><label style="color:#ffd700;font-size:10px;font-weight:bold;">Dinheiro Total:</label><input id="inDinTot" type="text" value="' + totDin.toFixed(2).replace('.', ',') + '" style="width:100%;padding:5px;border-radius:5px;border:none;text-align:center;font-weight:bold;color:#000;"></div>' +
+
+
           '</div>' +
         '</div>' +
         '<button type="button" id="salvarModDia" style="width:100%;padding:11px;background:#007bff;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:13px;cursor:pointer;">💾 SALVAR ALTERAÇÕES DO DIA</button>' +
@@ -440,7 +442,8 @@ function corrigirDiaFechado(idx) {
      document.getElementById('fecharModDia').onclick = function() { modal.remove(); };
       document.getElementById('inCDia').oninput = function() { cDia = parseFloat(this.value.replace(',', '.')) || 0; };
       document.getElementById('inCExt').oninput = function() { cExt = parseFloat(this.value.replace(',', '.')) || 0; };
-      document.getElementById('inFrete').oninput = function() { frete = parseFloat(this.value.replace(',', '.')) || 0; };
+              document.getElementById('inDinTot').oninput = function() { window._dinManualModal = parseFloat(this.value.replace(',', '.')) || 0; };
+
 
       vendas.forEach(function(v, i) {
         document.getElementById('edV_' + i).onclick = function() {
@@ -494,6 +497,8 @@ function corrigirDiaFechado(idx) {
           finalPix = Number(d.pix || 0);
           finalDin = Number(d.din || 0);
         }
+                 if (typeof window._dinManualModal === 'number') { finalDin = window._dinManualModal; delete window._dinManualModal; }
+
         var finalVal = finalPix + finalDin;
         var finalLucro = (finalPix - baixa) + (finalDin - cDia - cExt - frete);
 
