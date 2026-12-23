@@ -445,6 +445,9 @@ function corrigirDiaFechado(idx) {
         '</div>' +
         '<button type="button" id="salvarModDia" style="width:100%;padding:11px;background:#007bff;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:13px;cursor:pointer;">💾 SALVAR ALTERAÇÕES DO DIA</button>' +
       '</div>';
+             document.getElementById('fecharModDia').onclick = function() { delete window._dinManualModal; modal.remove(); };
+        modal.onclick = function(e) { if (e.target === modal) { delete window._dinManualModal; modal.remove(); } };
+
              function atualizaResumoMod() {
           var dAtual = (typeof window._dinManualModal === 'number') ? window._dinManualModal : totDin;
           var vAtual = totPix + dAtual;
