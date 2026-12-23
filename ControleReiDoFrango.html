@@ -398,6 +398,8 @@ function corrigirDiaFechado(idx) {
         totPix = Number(d.pix || 0);
         totDin = Number(d.din || 0);
       }
+             if (typeof window._dinManualModal === 'number') totDin = window._dinManualModal;
+
       var totVal = totPix + totDin;
              var custoKgRem = (estado.config && Number(estado.config.custoKg)) ? Number(estado.config.custoKg) : 7.89;
         var pgtoRem = totKg * custoKgRem;
@@ -421,9 +423,10 @@ function corrigirDiaFechado(idx) {
           '<b style="color:#ffd700;font-size:15px;">✏️ EDITAR DIA ' + d.data + '</b>' +
           '<button type="button" id="fecharModDia" style="background:#333;color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-weight:bold;cursor:pointer;">✕</button>' +
         '</div>' +
-        '<div style="background:#121212;padding:8px;border-radius:8px;border:1px solid #333;margin-bottom:8px;font-size:12px;text-align:center;">' +
-                    'Bruto: <b style="color:#fff;">R$ ' + totVal.toFixed(2).replace('.', ',') + '</b> • Remessa: <b style="color:#4dd0e1;">R$ ' + pgtoRem.toFixed(2).replace('.', ',') + '</b> • Lucro Líq.: <b style="color:' + (lucro >= 0 ? '#2ecc71' : '#ff6b6b') + ';">R$ ' + lucro.toFixed(2).replace('.', ',') + '</b>' +
-
+                  '<div id="resumoModDia" style="background:#121212;padding:8px;border-radius:8px;border:1px solid #333;margin-bottom:8px;font-size:12px;text-align:center;">' +
+          '<b>' + totFr + ' frangos</b> • <b>' + totKg.toFixed(3).replace('.', ',') + ' kg</b> • PIX: <b style="color:#4dd0e1;">R$ ' + totPix.toFixed(2).replace('.', ',') + '</b> • DIN: <b style="color:#ffd700;">R$ ' + totDin.toFixed(2).replace('.', ',') + '</b><br>' +
+          'Bruto: <b style="color:#fff;">R$ ' + totVal.toFixed(2).replace('.', ',') + '</b> • Remessa: <b style="color:#4dd0e1;">R$ ' + pgtoRem.toFixed(2).replace('.', ',') + '</b> • Gastos: <b style="color:#ff9f43;">R$ ' + (cDia + cExt).toFixed(2).replace('.', ',') + '</b><br>' +
+          'Lucro Líq.: <b style="color:' + (lucro >= 0 ? '#2ecc71' : '#ff6b6b') + ';">R$ ' + lucro.toFixed(2).replace('.', ',') + '</b>' +
         '</div>' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">' +
           '<span style="font-size:11px;color:#ffd700;font-weight:bold;">📋 VENDAS DO DIA:</span>' +
@@ -442,10 +445,17 @@ function corrigirDiaFechado(idx) {
         '</div>' +
         '<button type="button" id="salvarModDia" style="width:100%;padding:11px;background:#007bff;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:13px;cursor:pointer;">💾 SALVAR ALTERAÇÕES DO DIA</button>' +
       '</div>';
-     document.getElementById('fecharModDia').onclick = function() { modal.remove(); };
-      document.getElementById('inCDia').oninput = function() { cDia = parseFloat(this.value.replace(',', '.')) || 0; };
-      document.getElementById('inCExt').oninput = function() { cExt = parseFloat(this.value.replace(',', '.')) || 0; };
-              document.getElementById('inDinTot').oninput = function() { window._dinManualModal = parseFloat(this.value.replace(',', '.')) || 0; };
+             function atualizaResumoMod() {
+          var dAtual = (typeof window._dinManualModal === 'number') ? window._dinManualModal : totDin;
+          var vAtual = totPix + dAtual;
+          var lAtual = vAtual - pgtoRem - cDia - cExt;
+          var elR = document.getElementById('resumoModDia');
+          if (elR) elR.innerHTML = '<b>' + totFr + ' frangos</b> • <b>' + totKg.toFixed(3).replace('.', ',') + ' kg</b> • PIX: <b style="color:#4dd0e1;">R$ ' + totPix.toFixed(2).replace('.', ',') + '</b> • DIN: <b style="color:#ffd700;">R$ ' + dAtual.toFixed(2).replace('.', ',') + '</b><br>Bruto: <b style="color:#fff;">R$ ' + vAtual.toFixed(2).replace('.', ',') + '</b> • Remessa: <b style="color:#4dd0e1;">R$ ' + pgtoRem.toFixed(2).replace('.', ',') + '</b> • Gastos: <b style="color:#ff9f43;">R$ ' + (cDia + cExt).toFixed(2).replace('.', ',') + '</b><br>Lucro Líq.: <b style="color:' + (lAtual >= 0 ? '#2ecc71' : '#ff6b6b') + ';">R$ ' + lAtual.toFixed(2).replace('.', ',') + '</b>';
+        }
+        document.getElementById('inCDia').oninput = function() { cDia = parseFloat(this.value.replace(',', '.')) || 0; atualizaResumoMod(); };
+        document.getElementById('inCExt').oninput = function() { cExt = parseFloat(this.value.replace(',', '.')) || 0; atualizaResumoMod(); };
+        document.getElementById('inDinTot').oninput = function() { window._dinManualModal = parseFloat(this.value.replace(',', '.')) || 0; atualizaResumoMod(); };
+
 
 
       vendas.forEach(function(v, i) {
