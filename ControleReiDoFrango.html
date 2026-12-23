@@ -513,7 +513,10 @@ function corrigirDiaFechado(idx) {
           finalPix = Number(d.pix || 0);
           finalDin = Number(d.din || 0);
         }
-                 if (typeof window._dinManualModal === 'number') { finalDin = window._dinManualModal; delete window._dinManualModal; }
+                         var elDinM = document.getElementById('inDinTot');
+        if (elDinM) finalDin = parseFloat(elDinM.value.replace(',', '.')) || 0;
+        delete window._dinManualModal;
+
           var finalVal = finalPix + finalDin;
 
                   var custoKgRem = (estado.config && Number(estado.config.custoKg)) ? Number(estado.config.custoKg) : 7.89;
@@ -529,7 +532,7 @@ function corrigirDiaFechado(idx) {
         db.ref('historicoDias/' + d._key).update({
           frangos: finalFr, kg: finalKg, pix: finalPix, din: finalDin,
           valor: finalVal, bruto: finalVal, custoDia: cDia, custoExt: cExt,
-          frete: frete, lucro: finalLucro, listaVendas: vendas
+         lucro: finalLucro, listaVendas: vendas
         });
         db.ref('remessaContinua').transaction(function(r) {
           if (!r) return r;
