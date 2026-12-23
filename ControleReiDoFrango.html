@@ -398,7 +398,9 @@ function corrigirDiaFechado(idx) {
         totPix = Number(d.pix || 0);
         totDin = Number(d.din || 0);
       }
-             if (typeof window._dinManualModal === 'number') totDin = window._dinManualModal;
+               if (typeof window._dinManualModal === 'number') totDin = window._dinManualModal;
+        else if (d.din !== undefined) totDin = Number(d.din);
+      
 
       var totVal = totPix + totDin;
              var custoKgRem = (estado.config && Number(estado.config.custoKg)) ? Number(estado.config.custoKg) : 7.89;
@@ -543,7 +545,7 @@ function corrigirDiaFechado(idx) {
           r.valor = Math.max(0, (r.valor || 0) + difVal);
           return r;
         });
-        modal.remove();
+       
         alert('✅ Dia ' + d.data + ' atualizado com sucesso!');
       };
     }
