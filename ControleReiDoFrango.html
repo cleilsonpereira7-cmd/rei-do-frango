@@ -514,6 +514,7 @@ function corrigirDiaFechado(idx) {
           finalDin = Number(d.din || 0);
         }
                  if (typeof window._dinManualModal === 'number') { finalDin = window._dinManualModal; delete window._dinManualModal; }
+          var finalVal = finalPix + finalDin;
 
                   var custoKgRem = (estado.config && Number(estado.config.custoKg)) ? Number(estado.config.custoKg) : 7.89;
           var finalLucro = finalVal - (finalKg * custoKgRem) - cDia - cExt;
