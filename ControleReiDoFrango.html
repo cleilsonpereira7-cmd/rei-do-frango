@@ -399,7 +399,10 @@ function corrigirDiaFechado(idx) {
         totDin = Number(d.din || 0);
       }
       var totVal = totPix + totDin;
-      var lucro = (totPix - baixa) + (totDin - cDia - cExt - frete);
+             var custoKgRem = (estado.config && Number(estado.config.custoKg)) ? Number(estado.config.custoKg) : 7.89;
+        var pgtoRem = totKg * custoKgRem;
+        var lucro = totVal - pgtoRem - cDia - cExt;
+
 
       var listaHtml = vendas.length > 0
         ? vendas.map(function(v, i) {
@@ -419,8 +422,8 @@ function corrigirDiaFechado(idx) {
           '<button type="button" id="fecharModDia" style="background:#333;color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-weight:bold;cursor:pointer;">✕</button>' +
         '</div>' +
         '<div style="background:#121212;padding:8px;border-radius:8px;border:1px solid #333;margin-bottom:8px;font-size:12px;text-align:center;">' +
-          '<b>' + totFr + ' frangos</b> • <b>' + totKg.toFixed(3).replace('.', ',') + ' kg</b> • PIX: <b style="color:#4dd0e1;">R$ ' + totPix.toFixed(2).replace('.', ',') + '</b> • DIN: <b style="color:#ffd700;">R$ ' + totDin.toFixed(2).replace('.', ',') + '</b><br>' +
-          'Bruto: <b style="color:#fff;">R$ ' + totVal.toFixed(2).replace('.', ',') + '</b> • Lucro Líq.: <b style="color:' + (lucro >= 0 ? '#2ecc71' : '#ff6b6b') + ';">R$ ' + lucro.toFixed(2).replace('.', ',') + '</b>' +
+                    'Bruto: <b style="color:#fff;">R$ ' + totVal.toFixed(2).replace('.', ',') + '</b> • Remessa: <b style="color:#4dd0e1;">R$ ' + pgtoRem.toFixed(2).replace('.', ',') + '</b> • Lucro Líq.: <b style="color:' + (lucro >= 0 ? '#2ecc71' : '#ff6b6b') + ';">R$ ' + lucro.toFixed(2).replace('.', ',') + '</b>' +
+
         '</div>' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">' +
           '<span style="font-size:11px;color:#ffd700;font-weight:bold;">📋 VENDAS DO DIA:</span>' +
@@ -499,8 +502,9 @@ function corrigirDiaFechado(idx) {
         }
                  if (typeof window._dinManualModal === 'number') { finalDin = window._dinManualModal; delete window._dinManualModal; }
 
-        var finalVal = finalPix + finalDin;
-        var finalLucro = (finalPix - baixa) + (finalDin - cDia - cExt - frete);
+                  var custoKgRem = (estado.config && Number(estado.config.custoKg)) ? Number(estado.config.custoKg) : 7.89;
+          var finalLucro = finalVal - (finalKg * custoKgRem) - cDia - cExt;
+
 
         var difFr = finalFr - Number(d.frangos || 0);
         var difKg = finalKg - Number(d.kg || 0);
