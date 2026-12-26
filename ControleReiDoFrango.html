@@ -300,24 +300,45 @@ var retHtml = rets.length > 0
       boxDiasMes.id = 'listaDiasMesAtual';
       elResMes.parentNode.insertBefore(boxDiasMes, elResMes.nextSibling);
     }
+       var numRemAtual = (p && p.numRem) ? Number(p.numRem) : (p && p.inicioRem ? 2 : 1);
+    var gruposRem = {};
+    hist.forEach(function(h, idx) {
+      var nR = h.remessa ? Number(h.remessa) : ((p && p.inicioRem && h.key >= p.inicioRem) ? numRemAtual : 1);
+      if (!gruposRem[nR]) gruposRem[nR] = { num: nR, dias: [], fr: 0, kg: 0, val: 0 };
+      gruposRem[nR].dias.push({ h: h, idx: idx });
+      gruposRem[nR].fr += (h.frangos || 0);
+      gruposRem[nR].kg += (h.kg || 0);
+      gruposRem[nR].val += (h.valor || 0);
+    });
+    var listaGrupos = Object.keys(gruposRem).sort(function(a, b) { return Number(a) - Number(b); }).map(function(k) { return gruposRem[k]; });
+    var qtdRemMes = Math.max(listaGrupos.length, numRemAtual);
+
     if (boxDiasMes) {
       if (hist.length > 0) {
-        boxDiasMes.innerHTML = '<div style="margin:8px 0 4px 0;max-height:110px;overflow-y:auto;text-align:left;">' +
-          hist.map(function(h, idx) {
-            return '<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-bottom:3px;background:#222;border-radius:6px;font-size:11px;">' +
-              '<span>📅 <b>' + h.data + '</b> <small style="color:#aaa;">(' + h.frangos + ' fr | ' + Number(h.kg || 0).toFixed(2).replace('.', ',') + ' kg)</small></span>' +
-              '<span><b style="color:#2ecc71;margin-right:6px;">R$ ' + Number(h.valor || 0).toFixed(2).replace('.', ',') + '</b>' +
-              '<button type="button" onclick="corrigirDiaFechado(' + idx + ')" style="background:#333;color:#ffd700;border:1px solid #555;border-radius:4px;padding:2px 6px;font-size:10px;cursor:pointer;">✏️</button></span>' +
-            '</div>';
+        boxDiasMes.innerHTML = '<div style="margin:8px 0 4px 0;max-height:175px;overflow-y:auto;text-align:left;">' +
+          listaGrupos.map(function(g) {
+            var isAtual = (g.num === numRemAtual);
+            var tituloRem = '📦 REMESSA #' + g.num + (isAtual ? ' (Atual)' : ' (Encerrada)');
+            var cab = '<div style="background:#1c2530;border-left:3px solid ' + (isAtual ? '#2ecc71' : '#ffd700') + ';padding:5px 8px;margin:6px 0 3px 0;border-radius:4px;font-size:11px;display:flex;justify-content:space-between;align-items:center;"><b style="color:' + (isAtual ? '#2ecc71' : '#ffd700') + ';">' + tituloRem + '</b><span style="color:#ddd;">' + g.dias.length + 'd • ' + g.fr + ' fr • ' + g.kg.toFixed(2).replace('.', ',') + ' kg • <b>R$ ' + g.val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</b></span></div>';
+            var linhasDias = g.dias.map(function(item) {
+              var h = item.h, idx = item.idx;
+              return '<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-bottom:3px;background:#222;border-radius:6px;font-size:11px;">' +
+                '<span>📅 <b>' + h.data + '</b> <small style="color:#aaa;">(' + h.frangos + ' fr | ' + Number(h.kg || 0).toFixed(2).replace('.', ',') + ' kg)</small></span>' +
+                '<span><b style="color:#2ecc71;margin-right:6px;">R$ ' + Number(h.valor || 0).toFixed(2).replace('.', ',') + '</b>' +
+                '<button type="button" onclick="corrigirDiaFechado(' + idx + ')" style="background:#333;color:#ffd700;border:1px solid #555;border-radius:4px;padding:2px 6px;font-size:11px;cursor:pointer;">✏️</button></span>' +
+              '</div>';
+            }).join('');
+            return cab + linhasDias;
           }).join('') + '</div>';
       } else {
         boxDiasMes.innerHTML = '';
       }
-    } 
+    }
     var km = 0, vm = 0, fm = 0;
     hist.forEach(function(h) { km += h.kg; vm += h.valor; fm += h.frangos; });
-    document.getElementById('kgMes').innerText = km.toFixed(3).replace('.',',') + ' kg';
-        document.getElementById('resMes').innerText = fm + ' frangos | ' + hist.length + ' dias | R$ ' + vm.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('kgMes').innerText = km.toFixed(3).replace('.', ',') + ' kg';
+    document.getElementById('resMes').innerText = qtdRemMes + (qtdRemMes === 1 ? ' remessa' : ' remessas') + ' | ' + fm + ' frangos | ' + hist.length + ' dias | R$ ' + vm.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 
    var todosDias = hist.slice();
   (listaAnual || []).forEach(function(m) {
@@ -585,6 +606,7 @@ function corrigirDiaFechado(idx) {
     r = r || {};
     return {
              inicioRem: r.inicioRem || '',
+        numRem: r.numRem || 2,
 
       frangos: (r.frangos || 0) + vd.length,
       kg: (r.kg || 0) + k,
@@ -599,7 +621,10 @@ function corrigirDiaFechado(idx) {
   function zerarRem() {
     if (confirm('Zerar vendidos, retiradas e a carga comprada?')) {
               var ultKey = (estado.hist && estado.hist.length > 0) ? (estado.hist[estado.hist.length - 1].key + '~') : '~';
-        db.ref('remessaContinua').set({ inicioRem: ultKey, frangos: 0, kg: 0, valor: 0, pix: 0, din: 0 });
+          var numAtual = (estado.remessa && estado.remessa.numRem) ? Number(estado.remessa.numRem) : 2;
+      (estado.hist || []).forEach(function(h) { if (!h.remessa) db.ref('historicoDias/' + h.key + '/remessa').set(numAtual - 1); });
+       db.ref('remessaContinua').set({ numRem: numAtual + 1, inicioRem: ultKey, frangos: 0, kg: 0, valor: 0, pix: 0, din: 0 });
+
 
       db.ref('compraRemessa').remove();
       db.ref('retiradasRemessa').remove();
