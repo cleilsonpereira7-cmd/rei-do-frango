@@ -193,7 +193,10 @@ rets.forEach(function(r) { retKg += r.kg; });
           var iniR = p.inicioRem || (hist.length > 0 ? (hist[hist.length - 1].key + '~') : '~');
       if (!p.inicioRem && hist.length > 0) db.ref('remessaContinua/inicioRem').set(iniR);
       hist.forEach(function(h) {
-        if (h.key >= iniR) {
+                var nRemH = (h.remessa && Number(h.remessa) > 1) ? Number(h.remessa) : ((h.data >= '26/12/2026' || (iniR && h.key > String(iniR).replace('~', ''))) ? 2 : 1);
+        var remAtiva = (p && p.numRem) ? Number(p.numRem) : 2;
+        if (nRemH === remAtiva) {
+
 
         vFrangos += (h.frangos || 0);
         vKg += (h.kg || 0);
