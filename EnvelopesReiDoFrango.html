@@ -192,7 +192,14 @@ function numBR(v) {
     var cExt = numBR(document.getElementById('custoExtra').value);
 
           var compKg = numBR(compraAtual.kg);
-      var freteKg = (compKg > 0 && vFreteTot > 0) ? (vFreteTot / compKg) : 0;
+       var vNotaMei = numBR(document.getElementById('notaMeiRem') ? document.getElementById('notaMeiRem').value : 0);
+      var vFreteDin = numBR(document.getElementById('freteDinRem') ? document.getElementById('freteDinRem').value : 0);
+      if (compKg > 0 && (vNotaMei + vFreteDin) > 0) {
+        cKg = Number(((vNotaMei + vFreteDin) / compKg).toFixed(2));
+        if (document.activeElement.id !== 'custoKgRem') document.getElementById('custoKgRem').value = cKg.toFixed(2).replace('.', ',');
+      }
+
+   var freteKg = (compKg > 0 && vFreteTot > 0) ? (vFreteTot / compKg) : 0;
       var freteDia = freteKg * kg;
       var cKgReal = cKg + freteKg;
 
