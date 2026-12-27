@@ -56,13 +56,17 @@
       <div class="sal"><span>Saldo / Reserva no Pix:</span><b id="lucPix" style="color:#28a745">R$ 0,00</b></div>
       <div id="termometroMei" style="margin-top:8px;padding:7px 9px;background:#102224;border:1px solid #1f5c63;border-radius:7px;font-size:11.5px;line-height:1.4;color:#ccc;">Carregando meta fiscal MEI...</div>
     </div>
-                       <div class="lin" style="margin-top:6px;background:#0d1b2a;padding:6px 8px;border-radius:6px;border:1px solid #1f5c63;"><span style="color:#4dd0e1;">🧾 Nota Fiscal Remessa (sem frete) R$:</span><input type="text" id="notaMeiRem" inputmode="decimal" placeholder="Ex: 1.405,99" oninput="var v=this.value.replace(/\D/g,'');if(v){v=(parseInt(v,10)/100).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');}this.value=v;salvarConfig()"></div>
-        <div class="lin" style="margin-top:4px;background:#1f1a0d;padding:6px 8px;border-radius:6px;border:1px solid #634d1f;"><span style="color:#ffd700;">🚚 Frete da Remessa (em Dinheiro) R$:</span><input type="text" id="freteDinRem" inputmode="decimal" placeholder="Ex: 290,00" oninput="var v=this.value.replace(/\D/g,'');if(v){v=(parseInt(v,10)/100).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');}this.value=v;salvarConfig()"></div>
+                               <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
+          <div style="background:#0d1b2a;padding:6px 8px;border-radius:6px;border:1px solid #1f5c63;display:flex;flex-direction:column;gap:4px;"><span style="color:#4dd0e1;font-size:11px;font-weight:bold;">🧾 Nota MEI (R$):</span><input type="text" id="notaMeiRem" inputmode="decimal" placeholder="1.405,99" style="width:100%;box-sizing:border-box;" oninput="var v=this.value.replace(/\D/g,'');if(v){v=(parseInt(v,10)/100).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');}this.value=v;salvarConfig()"></div>
+          <div style="background:#1f1a0d;padding:6px 8px;border-radius:6px;border:1px solid #634d1f;display:flex;flex-direction:column;gap:4px;"><span style="color:#ffd700;font-size:11px;font-weight:bold;">🚚 Frete Din (R$):</span><input type="text" id="freteDinRem" inputmode="decimal" placeholder="290,00" style="width:100%;box-sizing:border-box;" oninput="var v=this.value.replace(/\D/g,'');if(v){v=(parseInt(v,10)/100).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');}this.value=v;salvarConfig()"></div>
+        </div>
+
 
     <div class="env-d">
     <div class="tit-env" style="color:#ffd700">2º ENVELOPE: CUSTOS</div>
 
-            <div class="lin"><span>Entradas Dinheiro Hoje (R$):</span><input type="text" id="dinHojeInput" inputmode="decimal" style="color:#ffd700;font-weight:bold" oninput="this.dataset.manual='1';calculaEnvelopes()"></div>
+             <div class="lin" style="display:none"><span>Entradas Dinheiro Hoje (R$):</span><input type="text" id="dinHojeInput" inputmode="decimal" style="color:#ffd700;font-weight:bold" oninput="this.dataset.manual='1';calculaEnvelopes()"></div>
+
             <div class="lin"><span>(-) Custos Diários Fixos (R$):</span><input type="text" id="custoDiario" inputmode="decimal" value="62,00" oninput="salvarConfig()"></div>
 
       <div class="lin"><span>(-) Custos Extras Hoje (R$):</span><input type="text" id="custoExtra" inputmode="decimal" placeholder="0,00" oninput="salvarConfig()"></div>
