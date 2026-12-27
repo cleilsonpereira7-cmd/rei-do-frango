@@ -45,11 +45,13 @@
 <body>
   <div class="login" id="telaLogin"><div class="box-l"><h2>🔒 CONTROLE REI DO FRANGO</h2><input type="password" id="senha" inputmode="numeric" placeholder="Senha" autofocus oninput="entrar()" onkeydown="if(event.key==='Enter') entrar()"><button onclick="entrar()">ENTRAR</button></div></div>
 
-<div class="topo">
+  <div class="topo" style="display:none">
+
   <h1>👑 CONTROLE DE VENDAS E RENDIMENTO</h1>
   <button class="btn-voltar" onclick="window.location.href='Sistemafrango.html'">⬅️ VOLTAR AO CAIXA</button>
 </div>
-<div class="grade">
+  <div class="grade" style="display:none">
+
   <div class="card">
     <h3 id="titDia">📅 VENDAS DE HOJE</h3>
     <div class="dest"><div class="num" id="kgDia">0,000 kg</div><div class="sub" id="resDia">0 frangos | R$ 0,00</div></div>
@@ -106,7 +108,10 @@
 
   function entrar() {
     if (document.getElementById('senha').value === '153290') {
-      document.getElementById('telaLogin').style.display = 'none';
+        document.querySelector('.topo').style.display = '';
+      document.querySelector('.grade').style.display = '';
+      window.scrollTo(0, 0);
+    document.getElementById('telaLogin').style.display = 'none';
       if (!db) {
         const firebaseConfig = {
           apiKey: "AIzaSyD8VHoo3g6MVkVB_lUqkiztQZEugvrKE3Q",
