@@ -262,8 +262,9 @@ function numBR(v) {
       });
       var notaRemAtual = numBR(document.getElementById('notaMeiRem') ? document.getElementById('notaMeiRem').value : 0) || 1405.99;
       var cKgNotaFinal = (compKg > 0) ? (notaRemAtual / compKg) : cKg;
-      custoMesTot = (custoMesTot - baixaRem) + (kg * cKgNotaFinal);
-      var custoBaseRem = kgRemTot * cKgNotaFinal;
+            custoMesTot = 1459.92 + notaRemAtual;
+      var custoBaseRem = notaRemAtual;
+
       var metaMeiRem = custoBaseRem * 1.25;
 
 
