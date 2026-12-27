@@ -111,7 +111,7 @@
     function confirmarCritico(acao, fn) {
       var s = prompt('🔒 SEGURANÇA: Digite a senha de 4 dígitos para ' + acao + ':');
       if (s === null) return;
-      if (s.trim() === '1532') { fn(); } else { alert('❌ Senha de 4 dígitos incorreta! Ação cancelada.'); }
+      if (s.trim() === '7492') { fn(); } else { alert('❌ Senha de 4 dígitos incorreta! Ação cancelada.'); }
     }
     function baixarBackupCompleto() {
       db.ref('/').once('value').then(function(snap) {
