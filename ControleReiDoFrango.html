@@ -417,8 +417,10 @@ function corrigirDiaFechado(idx) {
       if (vendas.length > 0) {
         vendas.forEach(function(v) {
           totKg += Number(v.pesoOriginal || 0);
-          if (v.forma === 'DIN') totDin += Number(v.valorCobrado || 0);
+                    if (v.forma === 'MISTO') { totPix += Number(v.valorPix || 0); totDin += Number(v.valorDin || 0); }
+          else if (v.forma === 'DIN') totDin += Number(v.valorCobrado || 0);
           else totPix += Number(v.valorCobrado || 0);
+
         });
       } else {
         totKg = Number(d.kg || 0);
@@ -437,8 +439,10 @@ function corrigirDiaFechado(idx) {
 
       var listaHtml = vendas.length > 0
         ? vendas.map(function(v, i) {
-            return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-bottom:1px solid #2b2b2b;font-size:12px;">' +
-              '<span>' + (v.forma === 'DIN' ? '💵' : '💠') + ' #' + (i + 1) + ' (' + (v.hora || '--:--') + ') • <b>' + Number(v.pesoOriginal || 0).toFixed(3).replace('.', ',') + ' kg</b> • <b style="color:#2ecc71;">R$ ' + Number(v.valorCobrado || 0).toFixed(2).replace('.', ',') + '</b></span>' +
+                                return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-bottom:1px solid #2b2b2b;font-size:12px;">' +
+            '<span>' + (v.forma === 'MISTO' ? '🔀' : (v.forma === 'DIN' ? '💵' : '💠')) + ' #' + (i + 1) + ' (' + (v.hora || '--:--') + ') • <b>' + Number(v.pesoOriginal || 0).toFixed(3).replace('.', ',') + ' kg</b> • <b style="color:#2ecc71;">R$ ' + Number(v.valorCobrado || 0).toFixed(2).replace('.', ',') + '</b>' + (v.forma === 'MISTO' ? ' <small style="color:#aaa;">(💠' + Number(v.valorPix || 0).toFixed(2).replace('.', ',') + ' + 💵' + Number(v.valorDin || 0).toFixed(2).replace('.', ',') + ')</small>' : '') + '</span>' +
+
+
               '<span>' +
                 '<button type="button" id="edV_' + i + '" style="background:#f39c12;color:#000;border:none;border-radius:4px;padding:3px 7px;font-weight:bold;cursor:pointer;margin-right:4px;">✏️</button>' +
                 '<button type="button" id="delV_' + i + '" style="background:#dc3545;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-weight:bold;cursor:pointer;">🗑️</button>' +
@@ -496,15 +500,34 @@ function corrigirDiaFechado(idx) {
           if (nP === null) return;
           var pNum = parseFloat(nP.replace(',', '.'));
           if (isNaN(pNum) || pNum <= 0) return;
-          var nV = prompt('Novo valor (R$):', String(Number(v.valorCobrado || 0).toFixed(2)).replace('.', ','));
-          if (nV === null) return;
-          var vNum = parseFloat(nV.replace(',', '.'));
-          if (isNaN(vNum) || vNum <= 0) return;
-          var forma = confirm('OK = 💠 PIX | Cancelar = 💵 DINHEIRO') ? 'PIX' : 'DIN';
+                    var fIn = prompt('Forma de pagamento (PIX, DIN ou MISTO):', v.forma || 'PIX');
+          if (fIn === null) return;
+          var forma = fIn.trim().toUpperCase();
+          if (forma === 'DINHEIRO') forma = 'DIN';
           vendas[i].pesoOriginal = pNum;
-          vendas[i].valorCobrado = vNum;
-          vendas[i].forma = forma;
+          if (forma === 'MISTO') {
+            var pPix = prompt('Valor no PIX (R$):', String(Number(v.valorPix || 0).toFixed(2)).replace('.', ','));
+            if (pPix === null) return;
+            var pixNum = parseFloat(pPix.replace(',', '.')) || 0;
+            var pDin = prompt('Valor no DINHEIRO (R$):', String(Number(v.valorDin || 0).toFixed(2)).replace('.', ','));
+            if (pDin === null) return;
+            var dinNum = parseFloat(pDin.replace(',', '.')) || 0;
+            vendas[i].forma = 'MISTO';
+            vendas[i].valorPix = pixNum;
+            vendas[i].valorDin = dinNum;
+            vendas[i].valorCobrado = pixNum + dinNum;
+          } else {
+            var nV = prompt('Novo valor (R$):', String(Number(v.valorCobrado || 0).toFixed(2)).replace('.', ','));
+            if (nV === null) return;
+            var vNum = parseFloat(nV.replace(',', '.'));
+            if (isNaN(vNum) || vNum <= 0) return;
+            vendas[i].forma = (forma === 'DIN') ? 'DIN' : 'PIX';
+            vendas[i].valorCobrado = vNum;
+            delete vendas[i].valorPix;
+            delete vendas[i].valorDin;
+          }
           desenharModal();
+
         };
         document.getElementById('delV_' + i).onclick = function() {
           if (confirm('Apagar esta venda de R$ ' + Number(v.valorCobrado || 0).toFixed(2).replace('.', ',') + '?')) {
