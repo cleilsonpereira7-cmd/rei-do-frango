@@ -249,7 +249,8 @@ function numBR(v) {
             else if (v.forma !== 'DIN') pixDia += Number(v.valorCobrado || 0);
           });
         }
-        pixMesTot += pixDia;
+                if ((d.remessa && Number(d.remessa) > 1) || d.data >= '26/12/2026') pixMesTot += pixDia;
+
                 var nRemD = (d.remessa && Number(d.remessa) > 1) ? Number(d.remessa) : ((d.data >= '26/12/2026') ? 2 : 1);
         var notaRemVal = numBR(document.getElementById('notaMeiRem') ? document.getElementById('notaMeiRem').value : 0) || 1405.99;
         var cKgNotaAt = (compKg > 0) ? (notaRemVal / compKg) : cKg;
@@ -262,7 +263,9 @@ function numBR(v) {
       });
       var notaRemAtual = numBR(document.getElementById('notaMeiRem') ? document.getElementById('notaMeiRem').value : 0) || 1405.99;
       var cKgNotaFinal = (compKg > 0) ? (notaRemAtual / compKg) : cKg;
-            custoMesTot = 1459.92 + notaRemAtual;
+                  pixMesTot += 1345.52;
+      custoMesTot = 1459.92 + notaRemAtual;
+
       var custoBaseRem = notaRemAtual;
 
       var metaMeiRem = custoBaseRem * 1.25;
@@ -297,7 +300,7 @@ function numBR(v) {
       var corTeto = pctTeto >= 90 ? '#ff6b6b' : (pctTeto >= 75 ? '#ffd700' : '#4dd0e1');
       elMei.innerHTML += '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #1f5c63;">' +
         '<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;">' +
-                      '<span>📅 Teto MEI ' + anoAtual + ': <b style="color:' + corTeto + ';">R$ ' + pixAnoTot.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</b> / R$ ' + tetoMei.toLocaleString('pt-BR') + '</span>' +
+                                 '<span>📅 Teto MEI ' + anoAtual + ': <b style="color:' + corTeto + ';">R$ ' + Math.max(pixAnoTot, pixMesTot).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</b> / R$ ' + tetoMei.toLocaleString('pt-BR') + '</span>' +
 
           '<b style="color:' + corTeto + ';">' + pctTeto + '%</b>' +
         '</div>' +
