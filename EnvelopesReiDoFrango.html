@@ -208,17 +208,30 @@ function numBR(v) {
     var e3 = document.getElementById('lucFinal'); e3.innerText = 'R$ ' + lTot.toFixed(2).replace('.', ','); e3.style.color = lTot >= 0 ? '#28a745' : '#ff6b6b';
 
     // Termometro Fiscal MEI (Regra 80% -> Faturamento PIX >= 1,25x Custo da Compra)
-    var pixRemTot = (Number(remessaAtual.pix) || 0) + pix;
-    var kgRemTot = (Number(remessaAtual.kg) || 0) + kg;
-    var custoBaseRem = compKg > 0 && cKg > 0 ? (compKg * cKg) : (kgRemTot * cKg);
-    var metaMeiRem = custoBaseRem * 1.25;
+          var kgRemTot = kg;
+      var pixRemTot = pix;
+      var pixMesTot = pix;
+      var custoMesTot = baixaRem;
+      var remAtivaEnv = (remessaAtual && remessaAtual.numRem) ? Number(remessaAtual.numRem) : 2;
+      historicoAtual.forEach(function(d) {
+        var pixDia = Number(d.pix) || 0;
+        if (pixDia === 0 && Array.isArray(d.listaVendas)) {
+          d.listaVendas.forEach(function(v) {
+            if (v.forma === 'MISTO') pixDia += Number(v.valorPix || 0);
+            else if (v.forma !== 'DIN') pixDia += Number(v.valorCobrado || 0);
+          });
+        }
+        pixMesTot += pixDia;
+        custoMesTot += Number(d.baixaRem) || ((Number(d.kg) || 0) * cKg);
+        var nRemD = (d.remessa && Number(d.remessa) > 1) ? Number(d.remessa) : ((d.data >= '26/12/2026') ? 2 : 1);
+        if (nRemD === remAtivaEnv) {
+          pixRemTot += pixDia;
+          kgRemTot += (Number(d.kg) || 0);
+        }
+      });
+      var custoBaseRem = kgRemTot * cKg;
+      var metaMeiRem = custoBaseRem * 1.25;
 
-    var pixMesTot = pix;
-    var custoMesTot = baixaRem;
-    historicoAtual.forEach(function(d) {
-      pixMesTot += Number(d.pix) || 0;
-      custoMesTot += Number(d.baixaRem) || ((Number(d.kg) || 0) * cKg);
-    });
     var metaMeiMes = custoMesTot * 1.25;
 
     var elMei = document.getElementById('termometroMei');
@@ -248,7 +261,8 @@ function numBR(v) {
       var corTeto = pctTeto >= 90 ? '#ff6b6b' : (pctTeto >= 75 ? '#ffd700' : '#4dd0e1');
       elMei.innerHTML += '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #1f5c63;">' +
         '<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;">' +
-          '<span>📅 Teto MEI ' + anoAtual + ': <b style="color:' + corTeto + ';">R$ ' + pixAnoTot.toFixed(2).replace('.', ',') + '</b> / R$ ' + tetoMei.toLocaleString('pt-BR') + '</span>' +
+                      '<span>📅 Teto MEI ' + anoAtual + ': <b style="color:' + corTeto + ';">R$ ' + pixAnoTot.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</b> / R$ ' + tetoMei.toLocaleString('pt-BR') + '</span>' +
+
           '<b style="color:' + corTeto + ';">' + pctTeto + '%</b>' +
         '</div>' +
         '<div style="width:100%;height:5px;background:#0a1517;border-radius:3px;overflow:hidden;">' +
