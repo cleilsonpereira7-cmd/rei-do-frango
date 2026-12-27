@@ -196,8 +196,10 @@ function numBR(v) {
       var vFreteDin = numBR(document.getElementById('freteDinRem') ? document.getElementById('freteDinRem').value : 0);
       if (compKg > 0 && (vNotaMei + vFreteDin) > 0) {
         cKg = Number(((vNotaMei + vFreteDin) / compKg).toFixed(2));
-        if (document.activeElement.id !== 'custoKgRem') document.getElementById('custoKgRem').value = cKg.toFixed(2).replace('.', ',');
-      }
+                var valFmtKg = cKg.toFixed(2).replace('.', ',');
+        if ((!document.activeElement || document.activeElement.id !== 'custoKgRem') && document.getElementById('custoKgRem').value !== valFmtKg) {
+          document.getElementById('custoKgRem').value = valFmtKg;
+        }
 
    var freteKg = (compKg > 0 && vFreteTot > 0) ? (vFreteTot / compKg) : 0;
       var freteDia = freteKg * kg;
