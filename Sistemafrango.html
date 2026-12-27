@@ -86,12 +86,17 @@
         <span style="font-size:12px; color:#e67e22; font-weight:bold;">✏️ Editando Venda</span>
         <button type="button" onclick="document.getElementById('boxEditarItem').style.display='none'" style="background:none; border:none; color:#aaa; font-size:14px; cursor:pointer;">✖</button>
       </div>
-      <div style="font-size:11px; color:#ccc; margin-bottom:5px;">1. Ajuste o valor e 2. Toque na forma de pagamento:</div>
-      <input type="text" id="inputEditVal" inputmode="decimal" style="width:100%; padding:8px; border-radius:6px; border:1px solid #e67e22; background:#1e1e1e; color:#fff; font-size:18px; font-weight:bold; text-align:center; margin-bottom:8px; box-sizing:border-box;">
-      <div style="display:flex; gap:8px;">
-        <button type="button" onclick="salvarEdicaoVenda('PIX')" style="flex:1; padding:9px; border:none; border-radius:6px; background:#00b894; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">💠 PIX</button>
-        <button type="button" onclick="salvarEdicaoVenda('DIN')" style="flex:1; padding:9px; border:none; border-radius:6px; background:#0984e3; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">💵 DINHEIRO</button>
-      </div>
+              <div style="font-size:11px; color:#ccc; margin-bottom:5px;">1. Ajuste o valor (Kg original mantido) e 2. Escolha o pagamento:</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+          <div><label style="font-size:10px; color:#aaa; display:block; margin-bottom:2px;">⚖️ Peso (Kg) fixo:</label><input type="text" id="inputEditPeso" readonly style="width:100%; padding:8px; border-radius:6px; border:1px solid #444; background:#181818; color:#4dd0e1; font-size:16px; font-weight:bold; text-align:center; box-sizing:border-box;"></div>
+          <div><label style="font-size:10px; color:#ffd700; display:block; margin-bottom:2px;">💰 Novo Valor (R$):</label><input type="text" id="inputEditVal" inputmode="decimal" style="width:100%; padding:8px; border-radius:6px; border:1px solid #e67e22; background:#1e1e1e; color:#fff; font-size:16px; font-weight:bold; text-align:center; box-sizing:border-box;"></div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" onclick="salvarEdicaoVenda('PIX')" style="flex:1; padding:9px; border:none; border-radius:6px; background:#00b894; color:#fff; font-weight:bold; font-size:12px; cursor:pointer;">💠 PIX</button>
+          <button type="button" onclick="salvarEdicaoVenda('DIN')" style="flex:1; padding:9px; border:none; border-radius:6px; background:#0984e3; color:#fff; font-weight:bold; font-size:12px; cursor:pointer;">💵 DIN</button>
+          <button type="button" onclick="salvarEdicaoVenda('MISTO')" style="flex:1; padding:9px; border:none; border-radius:6px; background:#6c5ce7; color:#fff; font-weight:bold; font-size:12px; cursor:pointer;">🔀 MISTO</button>
+        </div>
+
     </div>
     <div style="background:#1e1e1e; border-radius:8px; padding:10px; border:1px solid #444;">
       <div style="font-size:12px; color:#ccc; margin-bottom:6px; font-weight:bold;">➕ Lançar Diferença / Ajuste (R$)</div>
@@ -378,7 +383,8 @@ function editarVendaItem(k) {
   var v = mapaVendasCorrigir[k];
   if (!v) return;
   keyEditando = k;
-  document.getElementById('inputEditVal').value = Number(v.valorCobrado).toFixed(2).replace('.', ',');
+       document.getElementById('inputEditPeso').value = (Number(v.pesoOriginal) || 0).toFixed(3).replace('.', ',') + ' kg';
+ document.getElementById('inputEditVal').value = Number(v.valorCobrado).toFixed(2).replace('.', ',');
   document.getElementById('boxEditarItem').style.display = 'block';
   document.getElementById('inputEditVal').focus();
 }
@@ -403,10 +409,20 @@ function salvarEdicaoVenda(novaForma) {
     dinAnt = valAnt;
   }
 
-  var novoPix = (novaForma === 'PIX') ? novoVal : 0;
-  var novoDin = (novaForma === 'DIN') ? novoVal : 0;
+        var novoPix = (novaForma === 'PIX') ? novoVal : 0;
+      var novoDin = (novaForma === 'DIN') ? novoVal : 0;
+      var formaSalvar = novaForma;
+      if (novaForma === 'MISTO') {
+        var pMisto = prompt('Quanto entrou no PIX (R$)? (Total: R$ ' + novoVal.toFixed(2).replace('.', ',') + ')', '0,00');
+        if (pMisto === null) return;
+        novoPix = parseFloat(pMisto.replace(',', '.')) || 0;
+        if (novoPix < 0 || novoPix > novoVal) { alert('Valor de PIX inválido!'); return; }
+        novoDin = Number((novoVal - novoPix).toFixed(2));
+        formaSalvar = 'MISTO (PIX ' + novoPix.toFixed(2).replace('.', ',') + ' + DIN ' + novoDin.toFixed(2).replace('.', ',') + ')';
+      }
 
-  db.ref('vendasDia/' + k).update({ valorCobrado: novoVal, forma: novaForma });
+        db.ref('vendasDia/' + k).update({ valorCobrado: novoVal, forma: formaSalvar });
+
   db.ref('remessaContinua').transaction(function(r) {
     r = r || {};
     return {
