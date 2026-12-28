@@ -219,6 +219,10 @@ function calcMisto() {
     };
     firebase.initializeApp(firebaseConfig);
     window.db = firebase.database();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(function(){});
+      }
+      try { firebase.database().goOnline(); } catch(e) {}
 
     atualizarUIModo();
     var img = localStorage.getItem('fotoReiDoFrango');
