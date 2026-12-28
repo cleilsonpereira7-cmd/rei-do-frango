@@ -176,7 +176,8 @@ var vendasAtuais = [];
         if (cEnv) {
           vendasAtuais = cEnv.vendasAtuais || [];
           remessaAtual = cEnv.remessaAtual || {};
-          histAtual = cEnv.histAtual || [];
+                    historicoAtual = cEnv.historicoAtual || [];
+
           compraAtual = cEnv.compraAtual || {};
           anualAtual = cEnv.anualAtual || [];
         
@@ -202,7 +203,8 @@ var vendasAtuais = [];
           localStorage.setItem('cacheEnvelopesRei', JSON.stringify({
             vendasAtuais: vendasAtuais,
             remessaAtual: remessaAtual,
-            histAtual: histAtual,
+                        historicoAtual: historicoAtual,
+
             compraAtual: compraAtual,
             anualAtual: anualAtual,
                        custoKgRem: document.getElementById('custoKgRem').value,
