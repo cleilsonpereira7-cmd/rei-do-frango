@@ -133,6 +133,9 @@
       });
     }
 
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(function(){});
+    }
 
   function entrar() {
     if (document.getElementById('senha').value === '153290') {
