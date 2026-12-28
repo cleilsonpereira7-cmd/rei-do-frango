@@ -168,6 +168,29 @@
     return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
   }
   function iniciarListeners() {
+         try {
+        var cSalvo = JSON.parse(localStorage.getItem('cacheControleRei') || 'null');
+        if (cSalvo) estado = Object.assign(estado, cSalvo);
+        var fOff = JSON.parse(localStorage.getItem('filaOfflineRei') || '[]');
+        if (!navigator.onLine && fOff.length > 0) {
+          fOff.forEach(function(it) {
+            estado.vendas.unshift(it.venda);
+            estado.remessa.frangos = (Number(estado.remessa.frangos) || 0) + 1;
+            estado.remessa.kg = (Number(estado.remessa.kg) || 0) + Number(it.po || 0);
+            estado.remessa.valor = (Number(estado.remessa.valor) || 0) + Number(it.vc || 0);
+            estado.remessa.pix = (Number(estado.remessa.pix) || 0) + Number(it.vPix || 0);
+            estado.remessa.din = (Number(estado.remessa.din) || 0) + Number(it.vDin || 0);
+          });
+        }
+        if (estado.comp && estado.comp.frangos) document.getElementById('compFrangos').value = estado.comp.frangos;
+        if (estado.comp && estado.comp.kg) document.getElementById('compKg').value = estado.comp.kg;
+        if (estado.comp && estado.comp.custo) document.getElementById('compCusto').value = estado.comp.custo;
+        render();
+      } catch(e) {}
+      db.ref('/').on('value', function(snap) {
+        if (snap.val()) localStorage.setItem('cacheControleRei', JSON.stringify(estado));
+      });
+
     db.ref('vendasDia').on('value', function(s) {
       var arr = [];
       s.forEach(function(c) { var v = c.val(); v._key = c.key; arr.unshift(v); });
