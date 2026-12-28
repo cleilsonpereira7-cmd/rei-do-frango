@@ -87,10 +87,19 @@
         <button type="button" onclick="document.getElementById('boxEditarItem').style.display='none'" style="background:none; border:none; color:#aaa; font-size:14px; cursor:pointer;">✖</button>
       </div>
               <div style="font-size:11px; color:#ccc; margin-bottom:5px;">1. Ajuste o valor (Kg original mantido) e 2. Escolha o pagamento:</div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
-          <div><label style="font-size:10px; color:#aaa; display:block; margin-bottom:2px;">⚖️ Peso (Kg) fixo:</label><input type="text" id="inputEditPeso" readonly style="width:100%; padding:8px; border-radius:6px; border:1px solid #444; background:#181818; color:#4dd0e1; font-size:16px; font-weight:bold; text-align:center; box-sizing:border-box;"></div>
-          <div><label style="font-size:10px; color:#ffd700; display:block; margin-bottom:2px;">💰 Novo Valor (R$):</label><input type="text" id="inputEditVal" inputmode="decimal" style="width:100%; padding:8px; border-radius:6px; border:1px solid #e67e22; background:#1e1e1e; color:#fff; font-size:16px; font-weight:bold; text-align:center; box-sizing:border-box;"></div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px; align-items:center;">
+          <div>
+            <label style="font-size:10px; color:#aaa; display:block; margin-bottom:2px;">⚖️ Peso Original (Sistema):</label>
+            <input type="text" id="inputEditPeso" readonly style="width:100%; padding:6px; border-radius:6px; border:1px solid #444; background:#181818; color:#4dd0e1; font-size:14px; font-weight:bold; text-align:center; box-sizing:border-box;">
+            <label style="font-size:10px; color:#2ecc71; display:block; margin:4px 0 2px;">🏷️ Peso Etiqueta (Recalc.):</label>
+            <input type="text" id="inputEditPesoEtq" readonly style="width:100%; padding:6px; border-radius:6px; border:1px solid #2ecc71; background:#14281d; color:#2ecc71; font-size:14px; font-weight:bold; text-align:center; box-sizing:border-box;">
+          </div>
+          <div>
+            <label style="font-size:10px; color:#ffd700; display:block; margin-bottom:4px;">💰 Novo Valor (R$):</label>
+            <input type="text" id="inputEditVal" oninput="atualizarPesoEtqEdit()" inputmode="decimal" style="width:100%; padding:18px 8px; border-radius:6px; border:1px solid #e67e22; background:#1e1e1e; color:#fff; font-size:20px; font-weight:bold; text-align:center; box-sizing:border-box;">
+          </div>
         </div>
+
         <div style="display:flex; gap:6px;">
           <button type="button" onclick="salvarEdicaoVenda('PIX')" style="flex:1; padding:9px; border:none; border-radius:6px; background:#00b894; color:#fff; font-weight:bold; font-size:12px; cursor:pointer;">💠 PIX</button>
           <button type="button" onclick="salvarEdicaoVenda('DIN')" style="flex:1; padding:9px; border:none; border-radius:6px; background:#0984e3; color:#fff; font-weight:bold; font-size:12px; cursor:pointer;">💵 DIN</button>
@@ -425,7 +434,15 @@ function editarVendaItem(k) {
  document.getElementById('inputEditVal').value = Number(v.valorCobrado).toFixed(2).replace('.', ',');
   document.getElementById('boxEditarItem').style.display = 'block';
   document.getElementById('inputEditVal').focus();
-}
+      atualizarPesoEtqEdit();
+    }
+    function atualizarPesoEtqEdit() {
+      var pAt = parseFloat(document.getElementById('precoKg').value.replace(',', '.')) || 0;
+      var vEd = parseFloat(document.getElementById('inputEditVal').value.replace(',', '.')) || 0;
+      var elEtq = document.getElementById('inputEditPesoEtq');
+      if (elEtq) elEtq.value = (pAt > 0 && vEd > 0) ? (vEd / pAt).toFixed(3).replace('.', ',') + ' kg' : '0,000 kg';
+    }
+
 
 function salvarEdicaoVenda(novaForma) {
   var k = keyEditando;
