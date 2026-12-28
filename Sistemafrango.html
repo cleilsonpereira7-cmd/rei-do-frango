@@ -415,6 +415,11 @@ function fecharCorrigir() { document.getElementById('modalCorrigir').style.displ
         var pAtual = parseFloat(document.getElementById('precoKg').value.replace(',', '.')) || 0;
       var pesoEtq = (pAtual > 0 && Number(v.valorCobrado) > 0) ? (Number(v.valorCobrado) / pAtual) : Number(v.pesoOriginal || 0);
       var kgStr = pesoEtq.toFixed(3).replace('.', ',') + ' kg';
+      if (modoCaixa !== '1') {
+        db.ref('filaImpressao').push({ pesoEtiqueta: pesoEtq, valorCobrado: Number(v.valorCobrado || 0) });
+        alert('📤 Etiqueta (' + kgStr + ' | R$ ' + Number(v.valorCobrado || 0).toFixed(2).replace('.', ',') + ') enviada para o Caixa!');
+        return;
+      }
 
   var totStr = 'R$ ' + Number(v.valorCobrado || 0).toFixed(2).replace('.', ',');
   document.getElementById('mostraPeso').innerText = kgStr;
