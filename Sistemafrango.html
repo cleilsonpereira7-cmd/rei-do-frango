@@ -403,7 +403,10 @@ function fecharCorrigir() { document.getElementById('modalCorrigir').style.displ
   var v = mapaVendasCorrigir[k];
   if (!v) return;
   fecharCorrigir();
-  var kgStr = Number(v.pesoOriginal || 0).toFixed(3).replace('.', ',') + ' kg';
+        var pAtual = parseFloat(document.getElementById('precoKg').value.replace(',', '.')) || 0;
+      var pesoEtq = (pAtual > 0 && Number(v.valorCobrado) > 0) ? (Number(v.valorCobrado) / pAtual) : Number(v.pesoOriginal || 0);
+      var kgStr = pesoEtq.toFixed(3).replace('.', ',') + ' kg';
+
   var totStr = 'R$ ' + Number(v.valorCobrado || 0).toFixed(2).replace('.', ',');
   document.getElementById('mostraPeso').innerText = kgStr;
   document.getElementById('mostraTotal').innerText = totStr;
