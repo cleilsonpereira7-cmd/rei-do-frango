@@ -179,7 +179,11 @@ var vendasAtuais = [];
           histAtual = cEnv.histAtual || [];
           compraAtual = cEnv.compraAtual || {};
           anualAtual = cEnv.anualAtual || [];
-        }
+        
+                  if (cEnv.custoKgRem) document.getElementById('custoKgRem').value = cEnv.custoKgRem;
+          if (cEnv.custoDiario) document.getElementById('custoDiario').value = cEnv.custoDiario;
+        } 
+  
         var fOff = JSON.parse(localStorage.getItem('filaOfflineRei') || '[]');
         if (!navigator.onLine && fOff.length > 0) {
           fOff.forEach(function(it) {
@@ -200,7 +204,10 @@ var vendasAtuais = [];
             remessaAtual: remessaAtual,
             histAtual: histAtual,
             compraAtual: compraAtual,
-            anualAtual: anualAtual
+            anualAtual: anualAtual,
+                       custoKgRem: document.getElementById('custoKgRem').value,
+            custoDiario: document.getElementById('custoDiario').value
+
           }));
         }
       });
