@@ -238,7 +238,27 @@ function calcMisto() {
       var on = snap.val() === true;
       document.getElementById('dotNuvem').className = on ? 'dot on' : 'dot';
       document.getElementById('txtNuvem').innerText = on ? 'Nuvem Online' : 'Offline';
-    });
+
+           var filaOff = JSON.parse(localStorage.getItem('filaOfflineRei') || '[]');
+        if (!on && filaOff.length > 0) document.getElementById('txtNuvem').innerText = 'Offline (' + filaOff.length + ' na fila)';
+        if (on && filaOff.length > 0) {
+          localStorage.removeItem('filaOfflineRei');
+          filaOff.forEach(function(item) {
+            db.ref('vendasDia').push(item.venda);
+            db.ref('remessaContinua').transaction(function(r) {
+              r = r || {};
+              return {
+                frangos: (r.frangos || 0) + 1,
+                kg: (r.kg || 0) + item.po,
+                valor: (r.valor || 0) + item.vc,
+                pix: (r.pix || 0) + item.vPix,
+                din: (r.din || 0) + item.vDin
+              };
+            });
+          });
+         });
+        }
+
 db.ref('filaImpressao').on('child_added', function(snap) {
     var item = snap.val();
     snap.ref.remove();
@@ -297,17 +317,26 @@ var vDin = (pgto === 'DIN') ? vc : (pgto === 'MISTO' ? Math.max(0, vc - vPix) : 
 var formaTxt = (pgto === 'MISTO') ? ('MISTO (PIX ' + vPix.toFixed(2).replace('.',',') + ' + DIN ' + vDin.toFixed(2).replace('.',',') + ')') : pgto;
 var novaVenda = { hora: hr, pesoOriginal: po, valorCobrado: vc, forma: formaTxt, ts: Date.now() };
 
-db.ref('vendasDia').push(novaVenda);
-db.ref('remessaContinua').transaction(function(r) {
-  r = r || {};
-  return {
-    frangos: (r.frangos || 0) + 1,
-    kg: (r.kg || 0) + po,
-    valor: (r.valor || 0) + vc,
-    pix: (r.pix || 0) + vPix,
-    din: (r.din || 0) + vDin
-  };
-});
+      if (navigator.onLine) {
+        db.ref('vendasDia').push(novaVenda);
+        db.ref('remessaContinua').transaction(function(r) {
+          r = r || {};
+          return {
+            frangos: (r.frangos || 0) + 1,
+            kg: (r.kg || 0) + po,
+            valor: (r.valor || 0) + vc,
+            pix: (r.pix || 0) + vPix,
+            din: (r.din || 0) + vDin
+          };
+        });
+      } else {
+        var filaOff = JSON.parse(localStorage.getItem('filaOfflineRei') || '[]');
+        filaOff.push({ venda: novaVenda, po: po, vc: vc, vPix: vPix, vDin: vDin });
+        localStorage.setItem('filaOfflineRei', JSON.stringify(filaOff));
+        var elNuv = document.getElementById('txtNuvem');
+        if (elNuv) elNuv.innerText = 'Offline (' + filaOff.length + ' na fila)';
+      }
+
 
      if (!Registrar) {
       if (modoCaixa === '1') {
