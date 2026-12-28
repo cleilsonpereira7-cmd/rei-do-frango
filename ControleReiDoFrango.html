@@ -113,16 +113,26 @@
       if (s === null) return;
       if (s.trim() === '7492') { fn(); } else { alert('❌ Senha de 4 dígitos incorreta! Ação cancelada.'); }
     }
-    function baixarBackupCompleto() {
+        function baixarBackupCompleto() {
       db.ref('/').once('value').then(function(snap) {
-        var dados = snap.val() || {};
-        var blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+        var d = snap.val() || {};
+        var html = '<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Backup Rei do Frango</title><style>body{font-family:sans-serif;background:#111;color:#fff;padding:15px}h2{color:#ffd700;border-bottom:1px solid #333;padding-bottom:5px}table{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13px}th,td{border:1px solid #333;padding:8px;text-align:left}th{background:#222;color:#ffd700}</style></head><body>';
+        html += '<h2>🐔 BACKUP REI DO FRANGO (' + new Date().toLocaleDateString('pt-BR') + ')</h2>';
+        html += '<h3>📦 Remessa Atual</h3><p>Frangos: ' + ((d.compraAtual||{}).frangos||0) + ' | Kg: ' + ((d.compraAtual||{}).kg||0) + ' | Custo Kg: R$ ' + ((d.configEnvelopes||{}).custoKg||0) + '</p>';
+        html += '<h3>📅 Histórico de Dias</h3><table><tr><th>Data</th><th>Frangos</th><th>Kg</th><th>Bruto</th><th>PIX</th><th>Dinheiro</th></tr>';
+        var hist = Array.isArray(d.historicoDias) ? d.historicoDias : Object.values(d.historicoDias || {});
+        hist.forEach(function(h) {
+          html += '<tr><td>' + (h.data||'-') + '</td><td>' + (h.frangos||0) + '</td><td>' + (Number(h.kg||0)).toFixed(2) + '</td><td>R$ ' + (Number(h.bruto||h.total||0)).toFixed(2) + '</td><td>R$ ' + (Number(h.pix||0)).toFixed(2) + '</td><td>R$ ' + (Number(h.din||0)).toFixed(2) + '</td></tr>';
+        });
+        html += '</table><pre style="display:none" id="dadosBrutos">' + JSON.stringify(d) + '</pre></body></html>';
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'Backup_ReiDoFrango_' + new Date().toLocaleDateString('pt-BR').replace(/\//g, '-') + '.json';
+        a.download = 'Backup_ReiDoFrango_' + new Date().toLocaleDateString('pt-BR').replace(/\//g, '-') + '.html';
         a.click();
       });
     }
+
 
   function entrar() {
     if (document.getElementById('senha').value === '153290') {
