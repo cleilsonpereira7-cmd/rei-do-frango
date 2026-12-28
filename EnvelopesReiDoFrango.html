@@ -171,6 +171,42 @@ var vendasAtuais = [];
       anualAtual = arr;
       calcularEnvelopes();
     });
+         try {
+        var cEnv = JSON.parse(localStorage.getItem('cacheEnvelopesRei') || 'null');
+        if (cEnv) {
+          vendasAtuais = cEnv.vendasAtuais || [];
+          remessaAtual = cEnv.remessaAtual || {};
+          histAtual = cEnv.histAtual || [];
+          compraAtual = cEnv.compraAtual || {};
+          anualAtual = cEnv.anualAtual || [];
+        }
+        var fOff = JSON.parse(localStorage.getItem('filaOfflineRei') || '[]');
+        if (!navigator.onLine && fOff.length > 0) {
+          fOff.forEach(function(it) {
+            vendasAtuais.push(it.venda);
+            remessaAtual.frangos = (Number(remessaAtual.frangos) || 0) + 1;
+            remessaAtual.kg = (Number(remessaAtual.kg) || 0) + Number(it.po || 0);
+            remessaAtual.valor = (Number(remessaAtual.valor) || 0) + Number(it.vc || 0);
+            remessaAtual.pix = (Number(remessaAtual.pix) || 0) + Number(it.vPix || 0);
+            remessaAtual.din = (Number(remessaAtual.din) || 0) + Number(it.vDin || 0);
+          });
+        }
+        calcularEnvelopes();
+      } catch(e) {}
+      db.ref('/').on('value', function(snap) {
+        if (snap.val()) {
+          localStorage.setItem('cacheEnvelopesRei', JSON.stringify({
+            vendasAtuais: vendasAtuais,
+            remessaAtual: remessaAtual,
+            histAtual: histAtual,
+            compraAtual: compraAtual,
+            anualAtual: anualAtual
+          }));
+        }
+      });
+
+
+
   }
 
   function salvarConfig() {
