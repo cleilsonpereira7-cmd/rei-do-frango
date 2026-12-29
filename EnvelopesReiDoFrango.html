@@ -39,22 +39,22 @@
   <h1 id="titDia">✉️ ENVELOPES E FECHAMENTO DIÁRIO</h1>
   <button class="btn-voltar" onclick="window.location.href='Sistemafrango.html'">⬅️ VOLTAR AO CAIXA</button>
 </div>
-      <    <div class="resumo-topo" style="display:none">
-      <div><span>FRANGOS REMESSA</span><b id="qtdDia">0</b><small id="subHojeQtd" style="display:block;font-size:10px;color:#888;">Hoje: 0</small></div>
+          <div class="resumo-topo" style="display:none;grid-template-columns:1fr 1fr;">
+      <div style="display:none"><span id="qtdDia">0</span><small id="subHojeQtd"></small></div>
       <div><span>PESO REMESSA</span><b id="kgDia">0,000 kg</b><small id="subHojeKg" style="display:block;font-size:10px;color:#888;">Hoje: 0,000 kg</small></div>
       <div><span>BRUTO REMESSA</span><b id="brutoDia">R$ 0,00</b><small id="subHojeBruto" style="display:block;font-size:10px;color:#888;">Hoje: R$ 0,00</small></div>
     </div>
     <div class="grade" style="display:none">
       <div class="env-p">
         <div class="tit-env" style="color:#4dd0e1">1º ENVELOPE: PAGAMENTO DA REMESSA</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-          <div style="background:#0d1b2a;border:1px solid #1f5c63;border-radius:8px;padding:10px;text-align:center;">
-            <span style="display:block;font-size:10.5px;color:#4dd0e1;margin-bottom:4px;">📦 RESERVADO (<span id="kgRef">0,000</span> kg)</span>
-            <b id="baixaRem" style="font-size:17px;color:#28a745;white-space:nowrap;">R$ 0,00</b>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+          <div style="background:#0d1b2a;border:1px solid #1f5c63;border-radius:6px;padding:6px 8px;display:flex;flex-direction:column;gap:3px;">
+            <span style="font-size:10.5px;font-weight:bold;color:#4dd0e1;">📦 RESERVADO (<span id="kgRef">0,000</span> kg)</span>
+            <input type="text" id="baixaRem" inputmode="decimal" style="width:100%;box-sizing:border-box;padding:5px 6px;font-size:15px;font-weight:bold;text-align:right;border-radius:5px;border:none;background:#13263a;color:#28a745;" oninput="this.dataset.manual='1';recalcManual()">
           </div>
-          <div style="background:#1f1a0d;border:1px solid #634d1f;border-radius:8px;padding:10px;text-align:center;">
-            <span style="display:block;font-size:10.5px;color:#ffd700;margin-bottom:4px;">⏳ FALTA P/ CARGA</span>
-            <b id="lucPix" style="font-size:17px;color:#ffd700;white-space:nowrap;">R$ 0,00</b>
+          <div style="background:#1f1a0d;border:1px solid #634d1f;border-radius:6px;padding:6px 8px;display:flex;flex-direction:column;gap:3px;">
+            <span style="font-size:10.5px;font-weight:bold;color:#ffd700;">⏳ FALTA P/ CARGA</span>
+            <input type="text" id="lucPix" inputmode="decimal" style="width:100%;box-sizing:border-box;padding:5px 6px;font-size:15px;font-weight:bold;text-align:right;border-radius:5px;border:none;background:#2b2412;color:#ffd700;" oninput="this.dataset.manual='1'">
           </div>
         </div>
         <div class="lin"><span>Pix (Hoje / Remessa):</span><b id="pixHoje" style="color:#4dd0e1;white-space:nowrap;">R$ 0,00</b></div>
@@ -67,11 +67,28 @@
       </div>
       <div class="env-d">
         <div class="tit-env" style="color:#ffd700">2º ENVELOPE: GASTOS, CUSTOS & LUCRO</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-          <div style="background:#1f1a0d;border:1px solid #634d1f;border-radius:8px;padding:10px;text-align:center;">
-            <span style="display:block;font-size:10.5px;color:#ffd700;margin-bottom:4px;">📅 GASTOS DIÁRIOS</span>
-            <b id="gastosDiariosAcum" style="font-size:17px;color:#ffd700;white-space:nowrap;">R$ 0,00</b>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+          <div style="background:#1f1a0d;border:1px solid #634d1f;border-radius:6px;padding:6px 8px;display:flex;flex-direction:column;gap:3px;">
+            <span style="font-size:10.5px;font-weight:bold;color:#ffd700;">📅 GASTOS DIÁRIOS</span>
+            <input type="text" id="gastosDiariosAcum" inputmode="decimal" style="width:100%;box-sizing:border-box;padding:5px 6px;font-size:15px;font-weight:bold;text-align:right;border-radius:5px;border:none;background:#2b2412;color:#ffd700;" oninput="this.dataset.manual='1';recalcManual()">
           </div>
+          <div style="background:#261616;border:1px solid #632b2b;border-radius:6px;padding:6px 8px;display:flex;flex-direction:column;gap:3px;">
+            <span style="font-size:10.5px;font-weight:bold;color:#ff8a8a;">🧾 CUSTOS EXTRAS</span>
+            <input type="text" id="custosRemAcum" inputmode="decimal" style="width:100%;box-sizing:border-box;padding:5px 6px;font-size:15px;font-weight:bold;text-align:right;border-radius:5px;border:none;background:#331d1d;color:#ff6b6b;" oninput="this.dataset.manual='1';recalcManual()">
+          </div>
+        </div>
+        <div style="background:#14281d;border:1px solid #28a745;border-radius:6px;padding:6px 10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;font-weight:bold;color:#7bed9f;">💵 LUCRO DE HOJE</span>
+          <input type="text" id="lucDin" inputmode="decimal" style="width:110px;padding:4px 6px;font-size:15px;font-weight:bold;text-align:right;border-radius:5px;border:none;background:#1b3828;color:#28a745;" oninput="this.dataset.manual='1'">
+        </div>
+        <div class="lin" style="display:none"><span>Entradas Dinheiro Hoje (R$):</span><input type="text" id="dinHojeInput" inputmode="decimal" style="color:#ffd700;font-weight:bold" oninput="this.dataset.manual='1';calcularEnvelopes()"></div>
+        <div class="lin"><span>(-) Gasto Diário Fixo Hoje (R$):</span><input type="text" id="custoDiario" inputmode="decimal" value="62,00" style="color:#28a745;font-weight:bold" oninput="salvarConfig()"></div>
+        <div class="lin"><span>(-) Custo Extra Hoje (R$):</span><input type="text" id="custoExtra" inputmode="decimal" placeholder="0,00" style="color:#28a745;font-weight:bold" oninput="salvarConfig()"></div>
+        <div class="lin" style="display:none"><span>Frete Total da Carga (R$):</span><input type="text" id="freteRem" inputmode="decimal" placeholder="Ex: 265,00" oninput="salvarConfig()"></div>
+        <div class="lin" style="display:none"><span>(-) Rateio Frete Hoje (<span id="kgFreteRef">0,000</span> kg):</span><b id="freteHojeVal" style="color:#ff6b6b">R$ 0,00</b></div>
+      </div>
+    </div>
+
           <div style="background:#261616;border:1px solid #632b2b;border-radius:8px;padding:10px;text-align:center;">
             <span style="display:block;font-size:10.5px;color:#ff8a8a;margin-bottom:4px;">🧾 CUSTOS EXTRAS</span>
             <b id="custosRemAcum" style="font-size:17px;color:#ff6b6b;white-space:nowrap;">R$ 0,00</b>
@@ -306,28 +323,45 @@ function numBR(v) {
       var lucHoje = vendasAtuais.length > 0 ? (bruto - (kg * cKgReal) - cDia - cExt) : 0;
       var lucRemReal = brutoRem - reservadoRem - custosRem;
 
+            function fmtM(v) { return Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+      window.recalcManual = function() {
+        var pNum = function(id) { var el = document.getElementById(id); return el ? (parseFloat(String(el.value).replace(/\./g, '').replace(',', '.')) || 0) : 0; };
+        var lMan = brutoRem - pNum('baixaRem') - pNum('gastosDiariosAcum') - pNum('custosRemAcum');
+        var elF = document.getElementById('lucFinal');
+        if (elF) { elF.value = 'R$ ' + fmtM(lMan); elF.style.color = lMan >= 0 ? '#28a745' : '#ff6b6b'; }
+      };
+
       document.getElementById('qtdDia').innerText = frangosRem;
-      if (document.getElementById('subHojeQtd')) document.getElementById('subHojeQtd').innerText = 'Hoje: ' + vendasAtuais.length;
       document.getElementById('kgDia').innerText = kgRem.toFixed(3).replace('.', ',') + ' kg';
       if (document.getElementById('subHojeKg')) document.getElementById('subHojeKg').innerText = 'Hoje: ' + kg.toFixed(3).replace('.', ',') + ' kg';
-      document.getElementById('brutoDia').innerText = 'R$ ' + brutoRem.toFixed(2).replace('.', ',');
-      if (document.getElementById('subHojeBruto')) document.getElementById('subHojeBruto').innerText = 'Hoje: R$ ' + bruto.toFixed(2).replace('.', ',');
-      document.getElementById('pixHoje').innerText = 'R$ ' + pix.toFixed(2).replace('.', ',') + ' / R$ ' + pixRem.toFixed(2).replace('.', ',');
+      document.getElementById('brutoDia').innerText = 'R$ ' + fmtM(brutoRem);
+      if (document.getElementById('subHojeBruto')) document.getElementById('subHojeBruto').innerText = 'Hoje: R$ ' + fmtM(bruto);
+      document.getElementById('pixHoje').innerText = 'R$ ' + fmtM(pix) + ' / R$ ' + fmtM(pixRem);
       document.getElementById('kgRef').innerText = kgRem.toFixed(3).replace('.', ',');
-      document.getElementById('baixaRem').innerText = 'R$ ' + reservadoRem.toFixed(2).replace('.', ',');
-      if (document.getElementById('gastosDiariosAcum')) document.getElementById('gastosDiariosAcum').innerText = 'R$ ' + gastosDiariosRem.toFixed(2).replace('.', ',');
-      if (document.getElementById('custosRemAcum')) document.getElementById('custosRemAcum').innerText = 'R$ ' + custosExtrasRem.toFixed(2).replace('.', ',');
 
+      var elRes = document.getElementById('baixaRem');
+      if (elRes && !elRes.dataset.manual) elRes.value = 'R$ ' + fmtM(reservadoRem);
+      var elGas = document.getElementById('gastosDiariosAcum');
+      if (elGas && !elGas.dataset.manual) elGas.value = 'R$ ' + fmtM(gastosDiariosRem);
+      var elExt = document.getElementById('custosRemAcum');
+      if (elExt && !elExt.dataset.manual) elExt.value = 'R$ ' + fmtM(custosExtrasRem);
 
       var e1 = document.getElementById('lucPix');
-      e1.innerText = faltaCarga > 0 ? ('R$ ' + faltaCarga.toFixed(2).replace('.', ',')) : '✅ QUITADA!';
-      e1.style.color = faltaCarga > 0 ? '#ffd700' : '#28a745';
+      if (e1 && !e1.dataset.manual) {
+        e1.value = faltaCarga > 0 ? ('R$ ' + fmtM(faltaCarga)) : 'QUITADA';
+        e1.style.color = faltaCarga > 0 ? '#ffd700' : '#28a745';
+      }
       var e2 = document.getElementById('lucDin');
-      e2.innerText = 'R$ ' + lucHoje.toFixed(2).replace('.', ',');
-      e2.style.color = lucHoje >= 0 ? '#28a745' : '#ff6b6b';
+      if (e2 && !e2.dataset.manual) {
+        e2.value = 'R$ ' + fmtM(lucHoje);
+        e2.style.color = lucHoje >= 0 ? '#28a745' : '#ff6b6b';
+      }
       var e3 = document.getElementById('lucFinal');
-      e3.innerText = 'R$ ' + lucRemReal.toFixed(2).replace('.', ',');
-      e3.style.color = lucRemReal >= 0 ? '#28a745' : '#ff6b6b';
+      if (e3) {
+        var valFinal = 'R$ ' + fmtM(lucRemReal);
+        if (e3.tagName === 'INPUT') e3.value = valFinal; else e3.innerText = valFinal;
+        e3.style.color = lucRemReal >= 0 ? '#28a745' : '#ff6b6b';
+      }
 
     // Termometro Fiscal MEI (Regra 80% -> Faturamento PIX >= 1,25x Custo da Compra)
           var kgRemTot = kg;
