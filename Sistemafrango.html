@@ -481,7 +481,7 @@ function salvarEdicaoVenda(novaForma) {
         formaSalvar = 'MISTO (PIX ' + novoPix.toFixed(2).replace('.', ',') + ' + DIN ' + novoDin.toFixed(2).replace('.', ',') + ')';
       }
 
-        db.ref('vendasDia/' + k).update({ valorCobrado: novoVal, forma: formaSalvar });
+              db.ref('vendasDia/' + k).update({ valorCobrado: novoVal, forma: formaSalvar, valorPix: novoPix, valorDin: novoDin });
 
   db.ref('remessaContinua').transaction(function(r) {
     r = r || {};
