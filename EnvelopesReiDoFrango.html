@@ -241,8 +241,13 @@ function numBR(v) {
     vendasAtuais.forEach(function(v) {
       kg += Number(v.pesoOriginal) || 0;
       bruto += Number(v.valorCobrado) || 0;
-      if (v.forma === 'DIN') din += Number(v.valorCobrado) || 0;
-      else pix += Number(v.valorCobrado) || 0;
+                if (String(v.forma).indexOf('MISTO') !== -1) {
+            var mP = String(v.forma).match(/PIX\s+([\d.,]+)/), mD = String(v.forma).match(/DIN\s+([\d.,]+)/);
+            pix += (v.valorPix !== undefined) ? Number(v.valorPix) : (mP ? parseFloat(mP[1].replace(',', '.')) : 0);
+            din += (v.valorDin !== undefined) ? Number(v.valorDin) : (mD ? parseFloat(mD[1].replace(',', '.')) : 0);
+          } else if (v.forma === 'DIN') din += Number(v.valorCobrado) || 0;
+          else pix += Number(v.valorCobrado) || 0;
+
     });
 
     var cKg = numBR(document.getElementById('custoKgRem').value);
@@ -296,8 +301,11 @@ function numBR(v) {
         var pixDia = Number(d.pix) || 0;
         if (pixDia === 0 && Array.isArray(d.listaVendas)) {
           d.listaVendas.forEach(function(v) {
-            if (v.forma === 'MISTO') pixDia += Number(v.valorPix || 0);
-            else if (v.forma !== 'DIN') pixDia += Number(v.valorCobrado || 0);
+                          if (String(v.forma).indexOf('MISTO') !== -1) {
+                var mP = String(v.forma).match(/PIX\s+([\d.,]+)/);
+                pixDia += (v.valorPix !== undefined) ? Number(v.valorPix) : (mP ? parseFloat(mP[1].replace(',', '.')) : 0);
+                   } else if (v.forma !== 'DIN') pixDia += Number(v.valorCobrado || 0);
+                       
           });
         }
                 if ((d.remessa && Number(d.remessa) > 1) || d.data >= '26/12/2026') pixMesTot += pixDia;
@@ -370,8 +378,13 @@ function numBR(v) {
     vendasAtuais.forEach(function(v) {
       kg += Number(v.pesoOriginal) || 0;
       bruto += Number(v.valorCobrado) || 0;
-      if (v.forma === 'DIN') din += Number(v.valorCobrado) || 0;
-      else pix += Number(v.valorCobrado) || 0;
+                if (String(v.forma).indexOf('MISTO') !== -1) {
+            var mP = String(v.forma).match(/PIX\s+([\d.,]+)/), mD = String(v.forma).match(/DIN\s+([\d.,]+)/);
+            pix += (v.valorPix !== undefined) ? Number(v.valorPix) : (mP ? parseFloat(mP[1].replace(',', '.')) : 0);
+            din += (v.valorDin !== undefined) ? Number(v.valorDin) : (mD ? parseFloat(mD[1].replace(',', '.')) : 0);
+          } else if (v.forma === 'DIN') din += Number(v.valorCobrado) || 0;
+          else pix += Number(v.valorCobrado) || 0;
+
     });
        var elDinIn = document.getElementById('dinHojeInput');
     if (elDinIn && elDinIn.dataset.manual) { din = numBR(elDinIn.value); bruto = pix + din; }
