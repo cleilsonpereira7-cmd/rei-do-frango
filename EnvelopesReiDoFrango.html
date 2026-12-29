@@ -319,6 +319,7 @@ function numBR(v) {
       if (document.getElementById('custosRemAcum')) document.getElementById('custosRemAcum').innerText = 'R$ ' + custosExtrasRem.toFixed(2).replace('.', ',');
  (document.getElementById('custosRemAcum')) document.getElementById('custosRemAcum').innerText = 'R$ ' + custosRem.toFixed(2).replace('.', ',');
 
+
       var e1 = document.getElementById('lucPix');
       e1.innerText = faltaCarga > 0 ? ('R$ ' + faltaCarga.toFixed(2).replace('.', ',')) : '✅ QUITADA!';
       e1.style.color = faltaCarga > 0 ? '#ffd700' : '#28a745';
