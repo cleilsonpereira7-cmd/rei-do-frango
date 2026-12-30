@@ -302,10 +302,12 @@ function numBR(v) {
       });
       var custosRem = gastosDiariosRem + custosExtrasRem;
       var totalCargaPagar = (vNotaMei + vFreteDin) > 0 ? (vNotaMei + vFreteDin) : (compKg * cKgReal);
-      var reservadoRem = kgRem * cKgReal;
+            var disponivelPosCustos = Math.max(0, brutoRem - custosRem);
+      var reservadoRem = Math.min(totalCargaPagar, disponivelPosCustos);
       var faltaCarga = Math.max(0, totalCargaPagar - reservadoRem);
       var lucHoje = vendasAtuais.length > 0 ? (bruto - (kg * cKgReal) - cDia - cExt) : 0;
-      var lucRemReal = brutoRem - reservadoRem - custosRem;
+      var lucRemReal = brutoRem - custosRem - totalCargaPagar;
+
 
             function fmtM(v) { return Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
       window.recalcManual = function() {
