@@ -305,7 +305,8 @@ function numBR(v) {
             var disponivelPosCustos = Math.max(0, brutoRem - custosRem);
       var reservadoRem = Math.min(totalCargaPagar, disponivelPosCustos);
       var faltaCarga = Math.max(0, totalCargaPagar - reservadoRem);
-      var lucHoje = vendasAtuais.length > 0 ? (bruto - (kg * cKgReal) - cDia - cExt) : 0;
+            var lucHoje = vendasAtuais.length > 0 ? (faltaCarga === 0 ? (bruto - cDia - cExt) : (bruto - (kg * cKgReal) - cDia - cExt)) : 0;
+
       var lucRemReal = brutoRem - custosRem - totalCargaPagar;
 
 
