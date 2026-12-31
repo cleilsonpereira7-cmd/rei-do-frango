@@ -720,7 +720,8 @@ function corrigirDiaFechado(idx) {
   }
 
 function baixarCSV() {
-  var hist = estado.hist;
+        var hist = (estado.hist || []).filter(function(d) { return d && d.data && (Number(d.frangos) > 0 || Number(d.valor) > 0); });
+
   if (hist.length === 0) return alert('Sem dados.');
   var totFr = 0, totKg = 0, totPix = 0, totDin = 0, totVal = 0;
   hist.forEach(function(d) {
@@ -756,7 +757,8 @@ function baixarCSV() {
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(50, 178); ctx.lineTo(cv.width - 50, 178); ctx.stroke();
 
-  var fmt = function(n) { return 'R$ ' + Number(n || 0).toFixed(2).replace('.', ','); };
+        var fmt = function(n) { return 'R$ ' + Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+
   var linhas = [
     ['Total de Frangos:', totFr + ' un'],
     ['Peso Total Vendido:', totKg.toFixed(3).replace('.', ',') + ' kg'],
