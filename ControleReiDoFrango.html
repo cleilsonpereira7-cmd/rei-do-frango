@@ -199,7 +199,8 @@
     db.ref('remessaContinua').on('value', function(s) { estado.remessa = s.val() || {}; render(); });
     db.ref('historicoDias').on('value', function(s) {
       var arr = [];
-      s.forEach(function(c) { var d = c.val(); d._key = c.key; arr.push(d); });
+              s.forEach(function(c) { var d = c.val(); if (!d || !d.data) { db.ref('historicoDias/' + c.key).remove(); return; } d._key = c.key; arr.push(d); });
+
       estado.hist = arr; render();
     });
     db.ref('compraRemessa').on('value', function(s) {
