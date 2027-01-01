@@ -376,8 +376,7 @@ var retHtml = rets.length > 0
       gruposRem[nR].val += (h.valor || 0);
     });
     var listaGrupos = Object.keys(gruposRem).sort(function(a, b) { return Number(b) - Number(a); }).map(function(k) { return gruposRem[k]; });
-    var qtdRemMes = Math.max(listaGrupos.length, numRemAtual);
-
+          var qtdRemMes = listaGrupos.length;
 
     if (boxDiasMes) {
       if (hist.length > 0) {
