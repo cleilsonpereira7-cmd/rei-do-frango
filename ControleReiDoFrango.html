@@ -367,7 +367,7 @@ var retHtml = rets.length > 0
         var iniLimpo = (p && p.inicioRem) ? String(p.inicioRem).replace('~', '') : '';
     var gruposRem = {};
     hist.forEach(function(h, idx) {
-      var nR = (h.remessa && Number(h.remessa) > 1) ? Number(h.remessa) : ((h.data >= '26/12/2026' || (iniLimpo && h.key > iniLimpo)) ? numRemAtual : 1);
+              var nR = (h.remessa && Number(h.remessa) >= 1) ? Number(h.remessa) : ((h.data >= '26/12/2026' && h.data <= '30/12/2026') ? 2 : ((iniLimpo && h.key > iniLimpo) ? numRemAtual : 1));
 
       if (!gruposRem[nR]) gruposRem[nR] = { num: nR, dias: [], fr: 0, kg: 0, val: 0 };
       gruposRem[nR].dias.push({ h: h, idx: idx });
